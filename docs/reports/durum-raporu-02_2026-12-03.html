@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>CollabPersona — Durum Raporu #2</title>
+<style>
+@page { size: A4; margin: 15mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #1b1f24; }
+h1 { font-size: 17pt; color: #0b3d63; margin: 0 0 4pt; }
+h2 { font-size: 12pt; color: #0b3d63; border-bottom: 1pt solid #0b3d63; margin: 12pt 0 5pt; }
+table { width: 100%; border-collapse: collapse; font-size: 9.3pt; }
+th, td { border: 0.6pt solid #c3ccd7; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+th { background: #e6edf5; }
+code { font-family: Consolas, monospace; }
+</style></head><body>
+<h1>CollabPersona — Durum Raporu #2</h1>
+<p>3 Aralık 2026 · Aktif görev: GIT-001 (sürüm kontrolü)</p>
+
+<h2>Neredeyiz</h2>
+<table>
+<tr><th>Görev</th><th>Durum</th></tr>
+<tr><td>1.1 AUD-001 Proje envanteri</td><td>✅ Tamamlandı ve kabul edildi</td></tr>
+<tr><td>1.2.1 Git durumunun incelenmesi</td><td>✅ Yapıldı</td></tr>
+<tr><td>1.2.2 .gitignore ve güvenlik</td><td>🟡 Onayınızı bekliyor</td></tr>
+<tr><td>1.2.3 git init · 1.2.4 ilk commit</td><td>⏳ Bekliyor</td></tr>
+<tr><td>1.2.5 GitHub bağlantısı</td><td>⏳ Kullanılacak (artık ertelenmiş değil)</td></tr>
+<tr><td>1.3 DOC-001 ve 2–9 numaralı aşamalar</td><td>⏳ Bekliyor</td></tr>
+</table>
+
+<h2>Yapılanlar</h2>
+<ul>
+<li>Ortam ve mevcut uygulama denetlendi: 2/2 test geçti, yerel model yanıt verdi.</li>
+<li>Denetim sonucu iş günlüğüne (<code>docs/WORKLOG.md</code>) işlendi.</li>
+<li><code>git status</code> sonucu: klasör henüz Git deposu değil. Git'te ad ve e-posta ayarlı.</li>
+</ul>
+
+<h2>Açık sorunlar</h2>
+<ul>
+<li>Kod henüz Git ile korunmuyor.</li>
+<li>Kod denetiminde 1 bulgu ve 7 dosyada küçük biçim farkı var.</li>
+<li>Ollama bağlantı kodunda zaman aşımı, model ayarları ve yanıt kaydı eksik.</li>
+</ul>
+
+<h2>Dönünce yapılacaklar</h2>
+<ol>
+<li>1.2.2 için "onay" yazmak (eski günlükteki kullanıcı adı gizlenecek).</li>
+<li>GitHub hesabı olup olmadığını söylemek.</li>
+<li>Git komutlarını terminalde kendiniz yazacaksınız; her komut önce açıklanacak.</li>
+</ol>
+
+<h2>Öğrenilen kavramlar</h2>
+<table>
+<tr><th>Kavram</th><th>Anlamı</th></tr>
+<tr><td>Version Control — Sürüm Kontrolü</td><td>Dosyaların geçmişini tutmak</td></tr>
+<tr><td>Git</td><td>Bilgisayarda çalışan sürüm kontrol aracı</td></tr>
+<tr><td>GitHub</td><td>Git depolarının internette saklandığı site</td></tr>
+<tr><td>Repository — Depo</td><td>Git'in takip ettiği proje klasörü</td></tr>
+<tr><td>Commit — Kayıt noktası</td><td>Geri dönülebilen kayıt</td></tr>
+<tr><td><code>git status</code></td><td>Deponun durumunu gösterir; hiçbir şeyi değiştirmez</td></tr>
+<tr><td><code>.gitignore</code></td><td>Git'in görmezden geleceği dosyaların listesi</td></tr>
+</table>
+</body></html>

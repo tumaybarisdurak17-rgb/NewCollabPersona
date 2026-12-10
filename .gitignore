@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+.env.*
+.ruff_cache/
+.claude/settings.local.json
+references/*.pdf
+.pytest_cache/
+.coverage
+results/*
+!results/.gitkeep
+

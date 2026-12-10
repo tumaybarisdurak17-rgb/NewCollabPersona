@@ -1,20 +1,47 @@
-# Çalışma Günlüğü
+# CollabPersona — Çalışma Günlüğü
 
-## 2026-11-12 — DEV-001 başlangıcı
+Bu çalışmada, Tamer ve Gümüş'ün (IEEE MLSP 2025) persona tabanlı yapay zekâ ajan takımları üzerine yaptığı CollabPersona çalışması yeniden uygulanıyor. Amaç, makaledeki deneyleri yerel bir dil modeliyle tekrar ederek sonuçları makaleyle karşılaştırmak.
 
-### Yapılan işlemler
+| Tarih | WBS | Yapılan iş | Sonuç / kanıt |
+|---|---|---|---|
+| 12.11.2026 | DEV-001 (ilk deneme) | Yerel dil modelinden 1–100 arası sayı alan ilk küçük program yazıldı | O gün Python ortamındaki bir sorun nedeniyle çalıştırılıp doğrulanamadı |
+| 03.12.2026 | 1.1 AUD-001 | Proje dosyaları ve bilgisayar ortamı incelendi | 2/2 test geçti; model geçerli bir sayı döndürdü; eksikler listelendi |
+| 03.12.2026 | 1.2.1 GIT-001 | Sürüm kontrolü durumu incelendi | Proje henüz Git ile takip edilmiyordu |
+| 10.12.2026 | 1.2.2–1.2.4 GIT-001 | Git deposu oluşturuldu, ilk kayıt yapıldı | Commit `bd0de63` |
+| 10.12.2026 | 3.1 ENG-001 (kısmen) | Oyunun hedef hesabı (0,8 × ortalama) ve kazanan takımın belirlenmesi yazıldı | 6/6 test geçti; commit `79f6fef` |
+| 10.12.2026 | 2.1.1 RES-001 | Makale incelendi; oyun kuralları, senaryolar ve metrikler çıkarıldı | Makalenin açık bıraktığı 8 nokta listelendi |
+| 10.12.2026 | 1.2.5 GIT-001 | GitHub deposu kuruldu, README'ye proje özeti eklendi | 6/6 test geçti; commit `f8ab5b0` |
+| 10.12.2026 | 2.1.2–2.1.3 RES-001 | Belirsiz noktalar için verilen 8 karar (K1–K8) kayda geçirildi | `docs/PROTOCOL.md` |
+
+## Sıradaki adımlar
+
+1. **2.2 DATA-001:** Altı personanın ve üç takımın tanımlanması, deney ayarlarının tek yerde toplanması.
+2. **3 ENG-001:** Oyun motorunun tamamlanması (HP kaybı, beraberlik ve maç sonucu) ve yapay zekâ olmadan sahte tekliflerle tam bir maçın test edilmesi.
+3. **4 LLM-001 / MEM-001 / LOG-001:** Modelle güvenilir bağlantı, ajan prompt'larının kurulması, her model yanıtının kaydedilmesi.
+4. **5 S1-001 ve 8.1 PILOT:** Tek başına düşünen ajanlarla ilk gerçek maç.
+
+---
+
+## Ek: Ayrıntılı teknik kayıtlar
+
+Aşağıdaki kayıtlar ilk yazıldıkları biçimde korunmuştur; yalnızca başlık düzeyleri değiştirildi.
+
+
+### 2026-11-12 — DEV-001 başlangıcı
+
+#### Yapılan işlemler
 
 - Mevcut proje klasörü incelendi; başlangıçta uygulama dosyası bulunmadı.
 - `src`, `tests`, `docs` ve `results` klasörleri oluşturuldu.
 - Ollama iletişimi, yanıt doğrulama ve otomatik test için modüler dosyalar eklendi.
 - Python 3.10.11 ortamında `ollama` paketinin eksik olduğu görüldü ve kuruldu.
 
-### Kullanılan model
+#### Kullanılan model
 
 - `qwen3.5:4b-q4_K_M`
 - Ollama çağrısında `think=False` kullanıldı.
 
-### Çalıştırılan komutlar
+#### Çalıştırılan komutlar
 
 - `%LOCALAPPDATA%/Programs/Python/Python310/python.exe -m unittest discover -s tests -v` — PowerShell bu yolu çalıştırılabilir olarak bulamadı.
 - `py -3.10 -m unittest discover -s tests -v` — Python Launcher, kurulu Python 3.10 bulamadı.
@@ -23,14 +50,14 @@
 - `.venv\Scripts\python.exe main.py` — çalıştırılamadı; aynı sanal ortam yorumlayıcısı sorunu nedeniyle.
 - Kullanıcının istediği `.venv\Scripts\python.exe main.py` komutu — `No Python at '"%LOCALAPPDATA%\\Programs\\Python\\Python310\\python.exe"'` hatasıyla sonlandı.
 
-### Gerçek test sonuçları
+#### Gerçek test sonuçları
 
 Otomatik testler başarılı olarak doğrulanamadı. Proje sanal ortamı mevcut olsa da
 bağlı olduğu `%LOCALAPPDATA%\Programs\Python\Python310\python.exe`
 dosyası bu çalışma oturumunda bulunamadı. VS Code test keşfi de test öğesi
 bulamadı. Bu nedenle testler veya model bağlantısı başarılı olarak raporlanmamalıdır.
 
-## 2026-12-03 — AUD-001 (WBS 1.1) Mevcut proje envanteri
+### 2026-12-03 — AUD-001 (WBS 1.1) Mevcut proje envanteri
 
 | Alan | Değer |
 |---|---|
@@ -40,12 +67,12 @@ bulamadı. Bu nedenle testler veya model bağlantısı başarılı olarak raporl
 | Onay | Gate A: denetim planı onaylandı. Gate B: proje sahibi sonuçları kabul etti ve bu kaydı onayladı |
 | Sonuç | ✅ COMPLETED |
 
-### Yapılan işlemler
+#### Yapılan işlemler
 
 - Salt okunur denetim: dosya envanteri, Claude Code ve VS Code ayarları, kaynak kod incelemesi, ortam komutları, kod ve biçim denetimi, birim testleri ve uygulamanın bir kez çalıştırılması.
 - Kod düzeltmesi yapılmadı, paket kurulmadı, ücretli servis kullanılmadı.
 
-### Çalıştırılan komutlar
+#### Çalıştırılan komutlar
 
 - `.venv\Scripts\python.exe --version` ve `.venv\Scripts\python.exe -m pip list --disable-pip-version-check`
 - `.venv\Scripts\python.exe -m ruff --version` ve `ruff --version` — ikisinde de Ruff bulunamadı.
@@ -55,7 +82,7 @@ bulamadı. Bu nedenle testler veya model bağlantısı başarılı olarak raporl
 - `OLLAMA_HOST` ve dosya tarihleri kontrolü; kurulu `ollama` kütüphanesinin kaynak kodunda arama
 - Test ve doğrulama komutları aşağıdaki tabloda.
 
-### Doğrulanan ortam (notebook)
+#### Doğrulanan ortam (notebook)
 
 - Windows 11 Pro 10.0.26200 (oturum bilgisi); Python 3.10.11, `.venv` (`uv` 0.12.20); Git 2.56.0
 - Ollama 0.40.19; Python `ollama` paketi 0.6.3; `pytest` ve `ruff` sanal ortamda yok
@@ -67,7 +94,7 @@ bulamadı. Bu nedenle testler veya model bağlantısı başarılı olarak raporl
 - Intel i7-13700HX (16 çekirdek), yaklaşık 32 GB RAM, NVIDIA RTX 5060 Laptop 8 GB, sürücü 610.62
 - Doğrulanamayan: Codex işlev testi; Claude Max 5× üyeliği (proje sahibinin beyanı); ev bilgisayarı; modelin GPU kullanımı ve bağlam penceresi
 
-### Test kayıtları
+#### Test kayıtları
 
 | Test ID | Tür | Komut | Beklenen | Gerçekleşen | Durum |
 |---|---|---|---|---|---|
@@ -81,7 +108,7 @@ bulamadı. Bu nedenle testler veya model bağlantısı başarılı olarak raporl
 
 T03 ve T04 bulguları açık duruyor; denetim kapsamında düzeltme yoktu.
 
-### Açık bulgular (teknik borç; görev ataması öneridir)
+#### Açık bulgular (teknik borç; görev ataması öneridir)
 
 1. `ollama_client.py:42` — `except Exception` fazla geniş. (LLM-001)
 2. `ollama_client.py:20-24` — yanıt içeriği `None` olabilir; kod okumasından çıktı, testle yeniden üretilmedi. (LLM-001)
@@ -93,44 +120,44 @@ T03 ve T04 bulguları açık duruyor; denetim kapsamında düzeltme yoktu.
 8. `requirements.txt` içinde sürüm sabitlenmemiş. (GIT-001)
 9. Test kapsamı dar. (ilgili görevler)
 
-### Kayıt tutarsızlıkları ve güvenlik notu
+#### Kayıt tutarsızlıkları ve güvenlik notu
 
 - 2026-11-12 kaydı testlerin doğrulanamadığını yazıyor; 2026-12-03 tarihinde 2/2 test geçti. Test önbellek dosyası o kayıttan yaklaşık 8 dakika sonra oluşmuş; testlerin sonradan çalıştırıldığı bir çıkarımdır, kanıtlanmadı.
 - `DEV-001` kimliği güncel WBS içinde yok.
 - Sır veya anahtar içerebilecek dosya bulunmadı. 2026-11-12 kaydındaki dosya yolları Windows kullanıcı adını içeriyor; o kayda dokunulmadı, GIT-001 içinde karar verilecek.
 
-### Değiştirilen dosyalar
+#### Değiştirilen dosyalar
 
 - Denetim sırasında: yok.
 - Denetimden sonra, proje sahibinin isteğiyle: `docs/reports/durum-raporu-01_2026-12-03.html` ve `.pdf` eklendi.
 - Bu kayıt: `docs/WORKLOG.md` sonuna ekleme yapıldı; önceki kayıtlar değiştirilmedi.
 - Proje klasörü dışında: Claude Code plan dosyası ve dil ile raporlama tercihi notları.
 
-### Kontrol noktası: CP-BASELINE
+#### Kontrol noktası: CP-BASELINE
 
 - Durum: Doğrulandı ve kabul edildi (açık bulgularla), 2026-12-03.
 - Kapsam: Notebook ortamı ve mevcut uygulama.
 - Test özeti: T01, T02, T07 PASS; T03, T04 FAIL (açık); T05, T06 NOT RUN.
 - Git commit kimliği: yok. Depo henüz oluşturulmadı (GIT-001).
 
-### WBS durumu
+#### WBS durumu
 
 - ✅ 1.1 AUD-001 (1.1.1–1.1.10, alt maddeleri dahil). Sınırlamalar: 1.1.2 üyelik türü beyana dayalı; 1.1.4 yalnızca kurulum doğrulandı; 1.1.6 Ruff yalnızca VS Code eklentisi olarak var.
 - ⏳ 1.2 GIT-001 (sıradaki) ve 1.3 DOC-001; ⏸️ 1.2.5 GitHub bağlantısı.
 - ⏳ 2–9.
 
-### Kararlar
+#### Kararlar
 
 - Proje sahibi: iletişim dili Türkçe; AUD-001 planı onaylandı ve sonuçları kabul edildi.
 - Protokolde bildirilen önceki kararlar: GitHub uzak depo bağlantısı ertelendi; tarayıcı eklentisi gerekli görülmedi.
 - Onay bekleyen öneriler: 1.1.6.3 (Ruff'u sürümü sabitlenmiş geliştirme bağımlılığı olarak `.venv` içine eklemek); `.gitignore` ekleri (`.ruff_cache/`, `.env.*`, `.claude/settings.local.json`, `references/*.pdf`); `DEV-001` için "LLM-001 öncesi prototip" notu.
 
-### Sonraki görev
+#### Sonraki görev
 
 - GIT-001 / 1.2.1 — Git durumunun incelenmesi. Ön koşul (AUD-001 kabulü) sağlandı; uygulama planı onayı (Gate A) bekleniyor.
 
 
-## 2026-12-10 — GIT-001 (WBS 1.2.2–1.2.4) ve Proje Modu geçişi
+### 2026-12-10 — GIT-001 (WBS 1.2.2–1.2.4) ve Proje Modu geçişi
 
 - Proje sahibi CollabPersona için **Project Mode** başlattı: Claude Code geliştirici olarak kod yazar, komut çalıştırır; önemli/geri alınması zor işlemler için onay alır.
 - Kısa kontrol: `unittest` 2/2 OK; `ollama list` → `qwen3.5:4b-q4_K_M` kurulu; klasör Git deposu değildi.

@@ -1,4 +1,16 @@
-# CollabPersona — DEV-001
+# CollabPersona — Yeniden Uygulama (ISUBU Seminer I)
+
+**Kaynak makale:** O. A. Tamer, A. Gümüş, "CollabPersona: A Framework for Collaborative Decision Analysis in Persona Driven LLM-Based Multi-Agent Systems", IEEE MLSP 2025. DOI: [10.1109/MLSP62443.2025.11204223](https://doi.org/10.1109/MLSP62443.2025.11204223)
+
+**Amaç:** Persona tabanlı LLM ajan takımlarının "Guess 0.8 of the Average" oyununda tek başına düşünme (S1) ve tek seferlik takım içi geri bildirim (S2) koşullarındaki davranışını makaledeki yöntemle yeniden uygulamak ve gerçek deney sonuçlarını makaleyle karşılaştırmak.
+
+**Mevcut durum (10.12.2026):** Ollama bağlantısı, yanıt doğrulama ve oyun motorunun hedef/en yakın takım hesabı hazır (6/6 test geçiyor). HP kuralları, personalar, S1/S2 ve deneyler geliştiriliyor; henüz deney sonucu yok.
+
+**Model farkı:** Makale Qwen2.5-32B kullanıyor; bu çalışma yerel `qwen3.5:4b-q4_K_M` ile geliştiriliyor. Bu nedenle birebir tekrar değil, farklı modelle yeniden uygulamadır.
+
+---
+
+## DEV-001 prototipi
 
 Bu ilk teslimat, Python ile yerel Ollama sunucusundaki Qwen modelinden tek bir
 tam sayı istemeyi ve yanıtı doğrulamayı amaçlar.

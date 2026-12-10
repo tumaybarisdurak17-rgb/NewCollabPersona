@@ -138,3 +138,4 @@ T03 ve T04 bulguları açık duruyor; denetim kapsamında düzeltme yoktu.
 - `.gitignore`: `.env.*`, `.ruff_cache/`, `.claude/settings.local.json`, `references/*.pdf` eklendi.
 - Gizlilik: Bu dosyanın 19, 24 ve 29. satırlarındaki Windows kullanıcı adı içeren yollar `%LOCALAPPDATA%` ile değiştirildi (anlam aynı).
 - `git init` ve ilk commit yapıldı. GitHub bağlantısı (1.2.5) henüz yok.
+- 10.12.2026 — GitHub bağlantısı: `origin` = https://github.com/tumaybarisdurak17-rgb/NewCollabPersona (main dalı push edildi; makale PDF'i depoda yok).

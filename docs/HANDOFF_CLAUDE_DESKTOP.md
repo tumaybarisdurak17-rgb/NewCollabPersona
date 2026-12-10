@@ -63,7 +63,7 @@ Tarih: 10.12.2026 · Hazırlayan: Claude Code (VS Code)
   - `response_validator.py`: Yanıtın geçerli bir sayı olup olmadığını denetliyor.
   - `game_engine.py`: Hedefi ve hedefe en yakın takımı hesaplıyor; beraberlikte berabere kalan bütün takımları döndürüyor. HP kuralı henüz yok.
 - **Testler:** `unittest` ile 6 testin 6'sı geçti.
-- **Git:** Yerel depo var, 2 commit. GitHub bağlantısı yok.
+- **Git:** Yerel depo ve GitHub (`tumaybarisdurak17-rgb/NewCollabPersona`, `main`) bağlı.
 - **Henüz yok:** Personalar, S1, S2, deney koşturucu, metrikler, gerçek deney verisi.
 
 ## 5. Plan (WBS)
@@ -72,7 +72,7 @@ Tarih: 10.12.2026 · Hazırlayan: Claude Code (VS Code)
 
 1. **Ortam**
    - 1.1 AUD-001 ✅
-   - 1.2 GIT-001 ✅ (yerel; GitHub ⏸️)
+   - 1.2 GIT-001 ✅ (GitHub dahil)
    - 1.3 DOC-001 ⏸️
 2. **Bilimsel tasarım**
    - 2.1 RES-001

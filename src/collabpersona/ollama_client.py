@@ -1,48 +1,68 @@
-"""Ollama sunucusuyla iletişim kuran işlevler."""
+"""Ollama ile konuşan katman: tek çağrı ve yeniden denemeli çağrı."""
 
-from typing import Any
+import random
+import time
+from typing import Any, Callable
 
 import ollama
 
-from .response_validator import validate_number
-
-DEFAULT_MODEL = "qwen3.5:4b-q4_K_M"
+from .config import MAX_RETRIES, MODEL, NUM_CTX, TIMEOUT_S
 
 
-class OllamaConnectionError(RuntimeError):
-    """Ollama sunucusuna erişilemediğinde kullanılır."""
+class LLMCallError(RuntimeError):
+    """Bütün denemeler başarısız olduğunda verilir (sessiz varsayılan yok)."""
 
 
-class OllamaModelError(RuntimeError):
-    """İstenen model bulunamadığında veya model yanıt veremediğinde kullanılır."""
+def chat(system: str, user: str, seed: int) -> str:
+    """Modele tek istek gönderir ve yanıt metnini döndürür."""
+    client = ollama.Client(timeout=TIMEOUT_S)
+    response = client.chat(
+        model=MODEL,
+        messages=[
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        think=False,  # düşünme modu kapalı
+        options={"seed": seed, "num_ctx": NUM_CTX},
+    )
+    return response.message.content
 
 
-def _extract_content(response: Any) -> str:
-    """Ollama yanıtındaki mesaj içeriğini alır."""
-    if hasattr(response, "message"):
-        return response.message.content
-    return response["message"]["content"]
+def call_with_retry(
+    system: str,
+    user: str,
+    rng: random.Random,
+    parse: Callable[[str], Any],
+    log: Callable[[dict], None] = lambda record: None,
+    chat_fn: Callable[[str, str, int], str] = chat,
+) -> tuple[str, Any]:
+    """Modeli çağırır, yanıtı `parse` ile çözer; olmazsa yeniden dener.
 
-
-def request_number(model: str = DEFAULT_MODEL) -> int:
-    """Ollama'dan 1-100 arasında bir sayı ister ve doğrulanmış olarak döndürür."""
-    prompt = "1 ile 100 arasında yalnızca bir tam sayı yanıtla. Açıklama yazma."
-    try:
-        response = ollama.chat(
-            model=model,
-            messages=[{"role": "user", "content": prompt}],
-            think=False,
-        )
-    except ollama.ResponseError as error:
-        if getattr(error, "status_code", None) == 404:
-            raise OllamaModelError(
-                f"'{model}' modeli bulunamadı. Ollama'da model adını kontrol edin."
-            ) from error
-        raise OllamaModelError(f"Ollama model hatası: {error}") from error
-    except Exception as error:
-        raise OllamaConnectionError(
-            "Ollama sunucusuna bağlanılamadı. Ollama'nın çalıştığını kontrol edin."
-        ) from error
-
-    return validate_number(_extract_content(response))
-
+    Her deneme için `rng`'den yeni bir seed çekilir (aynı seed + aynı prompt
+    aynı yanıtı verirdi). Her deneme `log` ile kaydedilir. 1 + MAX_RETRIES
+    deneme de başarısızsa LLMCallError verilir.
+    """
+    last_error = ""
+    for attempt in range(MAX_RETRIES + 1):
+        seed = rng.randrange(2**31)
+        record = {"attempt": attempt, "call_seed": seed, "system": system, "user": user}
+        start = time.perf_counter()
+        try:
+            text = chat_fn(system, user, seed)
+        except Exception as error:  # zaman aşımı, bağlantı, model hatası
+            last_error = f"{type(error).__name__}: {error}"
+            log({**record, "raw_response": None, "value": None, "error": last_error,
+                 "duration_s": round(time.perf_counter() - start, 3)})
+            continue
+        duration = round(time.perf_counter() - start, 3)
+        try:
+            value = parse(text)
+        except ValueError as error:
+            last_error = f"{type(error).__name__}: {error}"
+            log({**record, "raw_response": text, "value": None, "error": last_error,
+                 "duration_s": duration})
+            continue
+        log({**record, "raw_response": text, "value": value, "error": None,
+             "duration_s": duration})
+        return text, value
+    raise LLMCallError(f"{MAX_RETRIES + 1} deneme başarısız. Son hata: {last_error}")

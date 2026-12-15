@@ -54,5 +54,6 @@ Model eğitilmez (fine-tuning yok); her şey prompt üzerinden yürür.
 | K6 | Prompt metinleri | Makaleye (Şekil 1–2, Bölüm 3) sadık kalarak biz yazarız; yazarlardan kodları istenecek | Tam metin makalede yok; kod deposu bağlantısı metinde görünmüyor | Makalede yok |
 | K7 | Model | Geliştirme `qwen3.5:4b-q4_K_M` ile yapılır; ana deneyin modeli pilottan sonra seçilir | Donanım sınırı. Bu yüzden çalışma birebir tekrar değil, **farklı modelle yeniden uygulamadır** | **Makaleden sapma:** Makale Qwen2.5-32B kullanıyor |
 | K8 | temperature | Modelin varsayılan değeri kullanılır ve değer kayda geçirilir; her tekrar farklı bir seed ile yapılır | Makale bir değer vermiyor | Makalede yok |
+| K9 | Maçın kazananı | Daha çok tur kazanan takım maçı kazanır; tur sayıları eşitse maç berabere | Kaybedilen her tur 1 HP olduğu için bu, "maç sonunda HP'si yüksek olan kazanır" ile aynı sonucu verir | Makalede yok |
 
 **Not:** S1'in denkleminde (Denklem 1) geri bildirim yok, ama metin "önceki geri bildirim bağlamda kalır" diyor. S1'de hiç geri bildirim üretilmediği için bu ifade dikkate alınmaz.

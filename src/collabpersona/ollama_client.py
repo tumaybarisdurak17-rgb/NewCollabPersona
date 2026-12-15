@@ -45,13 +45,14 @@ def call_with_retry(
     last_error = ""
     for attempt in range(MAX_RETRIES + 1):
         seed = rng.randrange(2**31)
-        record = {"attempt": attempt, "call_seed": seed, "system": system, "user": user}
+        record = {"attempt": attempt, "call_seed": seed,
+                  "prompt": {"system": system, "user": user}}
         start = time.perf_counter()
         try:
             text = chat_fn(system, user, seed)
         except Exception as error:  # zaman aşımı, bağlantı, model hatası
             last_error = f"{type(error).__name__}: {error}"
-            log({**record, "raw_response": None, "value": None, "error": last_error,
+            log({**record, "raw_response": None, "number": None, "error": last_error,
                  "duration_s": round(time.perf_counter() - start, 3)})
             continue
         duration = round(time.perf_counter() - start, 3)
@@ -59,10 +60,11 @@ def call_with_retry(
             value = parse(text)
         except ValueError as error:
             last_error = f"{type(error).__name__}: {error}"
-            log({**record, "raw_response": text, "value": None, "error": last_error,
+            log({**record, "raw_response": text, "number": None, "error": last_error,
                  "duration_s": duration})
             continue
-        log({**record, "raw_response": text, "value": value, "error": None,
+        number = value if isinstance(value, int) else None  # yorum çağrısında sayı yok
+        log({**record, "raw_response": text, "number": number, "error": None,
              "duration_s": duration})
         return text, value
     raise LLMCallError(f"{MAX_RETRIES + 1} deneme başarısız. Son hata: {last_error}")

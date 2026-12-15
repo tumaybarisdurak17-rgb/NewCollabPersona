@@ -1,18 +1,35 @@
 """Bir maçı senaryoya göre oynatır (Bölüm 3.2, Denklem 1-4).
 
 S1: her ajan tek adımda nihai teklifini verir; tur içinde iletişim yok.
+S2: (1) her ajan ilk teklifini verir, (2) takım arkadaşı bu teklife tek bir
+yorum yazar, (3) ajan yorumu görüp nihai teklifini verir. Ajan yalnızca kendi
+teklifine gelen yorumu görür; karşılıklı tartışma yoktur.
 """
 
 import random
 
 from .config import TEAMS
 from .game_engine import Match
-from .memory import build_system_prompt, single_bid_request
+from .memory import (
+    build_system_prompt,
+    feedback_request,
+    final_bid_request,
+    initial_bid_request,
+    single_bid_request,
+    teammate_of,
+)
 from .ollama_client import LLMCallError, call_with_retry, chat
 from .response_validator import extract_bid
 from .run_logger import RunLogger
 
 SLOTS = ("A1", "A2", "B1", "B2")
+
+
+def _non_empty(text: str) -> str:
+    """Yorum çağrısının çözücüsü: boş yanıt geçersizdir."""
+    if not text.strip():
+        raise ValueError("Boş yorum.")
+    return text.strip()
 
 
 def run_match(team_a: str, team_b: str, scenario: str, seed: int,
@@ -45,6 +62,20 @@ def run_match(team_a: str, team_b: str, scenario: str, seed: int,
             if scenario == "S1":
                 final = {s: ask(s, "final", single_bid_request(players[s]), extract_bid)[1]
                          for s in SLOTS}
+            elif scenario == "S2":
+                proposal, initial = {}, {}
+                for s in SLOTS:  # adım 1: ilk teklif
+                    proposal[s], initial[s] = ask(
+                        s, "initial", initial_bid_request(players[s]), extract_bid)
+                feedback = {}  # feedback[s] = s'nin aldığı yorum
+                for s in SLOTS:  # adım 2: yorumu takım arkadaşı yazar
+                    feedback[s] = ask(teammate_of(s), "feedback",
+                                      feedback_request(players[s], proposal[s]),
+                                      _non_empty)[1]
+                final = {}
+                for s in SLOTS:  # adım 3: nihai teklif
+                    final[s] = ask(s, "final", final_bid_request(
+                        initial[s], players[teammate_of(s)], feedback[s]), extract_bid)[1]
             else:
                 raise ValueError(f"Bilinmeyen senaryo: {scenario}")
 

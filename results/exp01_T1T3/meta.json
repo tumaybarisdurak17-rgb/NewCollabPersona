@@ -1,0 +1,27 @@
+{
+  "started": "2026-12-15T06:08:47",
+  "git_commit": "d36b676",
+  "args": {
+    "scenarios": [
+      "S1",
+      "S2"
+    ],
+    "matchups": [
+      "T1-T3"
+    ],
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "out": "results/exp01_T1T3"
+  },
+  "model": "qwen3.5:4b-q4_K_M",
+  "model_parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+  "num_ctx": 8192,
+  "timeout_s": 180,
+  "max_retries": 3,
+  "starting_hp": 10,
+  "num_rounds": 10,
+  "hp_warning_threshold": 3
+}

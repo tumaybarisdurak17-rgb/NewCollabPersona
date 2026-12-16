@@ -55,5 +55,7 @@ Model eğitilmez (fine-tuning yok); her şey prompt üzerinden yürür.
 | K7 | Model | Geliştirme `qwen3.5:4b-q4_K_M` ile yapılır; ana deneyin modeli pilottan sonra seçilir | Donanım sınırı. Bu yüzden çalışma birebir tekrar değil, **farklı modelle yeniden uygulamadır** | **Makaleden sapma:** Makale Qwen2.5-32B kullanıyor |
 | K8 | temperature | Modelin varsayılan değeri kullanılır ve değer kayda geçirilir; her tekrar farklı bir seed ile yapılır | Makale bir değer vermiyor | Makalede yok |
 | K9 | Maçın kazananı | Daha çok tur kazanan takım maçı kazanır; tur sayıları eşitse maç berabere | Kaybedilen her tur 1 HP olduğu için bu, "maç sonunda HP'si yüksek olan kazanır" ile aynı sonucu verir | Makalede yok |
+| K10 | S2'de yorum yazan ajanın gördüğü bilgi | Yorum yazan ajan, takım arkadaşının ilk teklifini gerekçesiyle birlikte görür; kendi ilk teklifini görmez | Makale (Denklem 3) yorumun teklife dayandığını söyler, yazarın kendi teklifini görüp görmediğini belirtmez | Makalede yok |
+| K11 | Çağrı seed'leri | Çağrı seed'leri, maç seed'iyle başlatılan bir rastgele sayı üretecinden sırayla çekilir | Makale belirtmez; bu yöntem tekrarlanabilirlik sağlar | Makalede yok |
 
 **Not:** S1'in denkleminde (Denklem 1) geri bildirim yok, ama metin "önceki geri bildirim bağlamda kalır" diyor. S1'de hiç geri bildirim üretilmediği için bu ifade dikkate alınmaz.

@@ -57,5 +57,6 @@ Model eğitilmez (fine-tuning yok); her şey prompt üzerinden yürür.
 | K9 | Maçın kazananı | Daha çok tur kazanan takım maçı kazanır; tur sayıları eşitse maç berabere | Kaybedilen her tur 1 HP olduğu için bu, "maç sonunda HP'si yüksek olan kazanır" ile aynı sonucu verir | Makalede yok |
 | K10 | S2'de yorum yazan ajanın gördüğü bilgi | Yorum yazan ajan, takım arkadaşının ilk teklifini gerekçesiyle birlikte görür; kendi ilk teklifini görmez | Makale (Denklem 3) yorumun teklife dayandığını söyler, yazarın kendi teklifini görüp görmediğini belirtmez | Makalede yok |
 | K11 | Çağrı seed'leri | Çağrı seed'leri, maç seed'iyle başlatılan bir rastgele sayı üretecinden sırayla çekilir | Makale belirtmez; bu yöntem tekrarlanabilirlik sağlar | Makalede yok |
+| K12 | CV'nin tanımı | CV her maç için ayrı hesaplanır (popülasyon std / ortalama), sonra seed'ler üzerinden ortalaması alınır | Makale tanımı vermiyor; Şekil 4 ajan başına maç içi değerleri gösteriyor | Makalede yok |
 
 **Not:** S1'in denkleminde (Denklem 1) geri bildirim yok, ama metin "önceki geri bildirim bağlamda kalır" diyor. S1'de hiç geri bildirim üretilmediği için bu ifade dikkate alınmaz.

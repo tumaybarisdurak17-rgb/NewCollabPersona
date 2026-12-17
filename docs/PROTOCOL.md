@@ -46,7 +46,7 @@ Model eğitilmez (fine-tuning yok); her şey prompt üzerinden yürür.
 
 | No | Belirsizlik | Karar | Gerekçe | Makaleyle ilişki |
 |---|---|---|---|---|
-| K1 | Win Rate'in paydası | Hem **tur bazında** hem **maç bazında** hesaplanır | Makale "maç" diyor, ama Tablo 1'deki 46, 58, 63 gibi değerler 10 maçla elde edilemez (10 maçın yüzdesi 10'un katı olurdu); tur bazında 10 tur × 10 seed = 100 tur ile elde edilebilir | Makalede yok |
+| K1 | Win Rate'in paydası | Hem **tur bazında** hem **maç bazında** hesaplanır. Makaleyle karşılaştırmada **tur bazlı Win Rate ana ölçüdür**; maç bazlı değer ek bilgi olarak verilir (proje sahibi kararı, 18.12.2026) | Makale "maç" diyor, ama Tablo 1'deki 46, 58, 63 gibi değerler 10 maçla elde edilemez (10 maçın yüzdesi 10'un katı olurdu); tur bazında 10 tur × 10 seed = 100 tur ile elde edilebilir | Makalede yok |
 | K2 | Turda beraberlik (iki takım hedefe eşit uzaklıkta) | Hiçbir takım HP kaybetmez; tur "berabere" diye kaydedilir | En nötr seçenek; iki takıma da avantaj vermez | Makalede yok |
 | K3 | ITSD'de standart sapmanın türü | Popülasyon standart sapması (1/n) | Makalenin 6. denklemi de 1/n kullanıyor; tutarlı olur | Makalede yok |
 | K4 | Maçlar arası hafıza | Her maç **boş hafızayla** başlar | Tekrarlar birbirinden bağımsız olmalı; aksi hâlde seed'ler birbirini etkiler | **Makaleden sapma:** Bölüm 4.2'de "agents retained persona and memory across all matchups" yazıyor |

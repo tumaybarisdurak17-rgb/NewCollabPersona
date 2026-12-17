@@ -42,6 +42,16 @@ PAPER = {
     ("Win Rate tur (%)", "S2", "T1-T3", "T1"): 53,
     ("Win Rate maç (%)", "S1", "T1-T3", "T1"): 63,
     ("Win Rate maç (%)", "S2", "T1-T3", "T1"): 53,
+    # Tablo 1, T1 satırı. T1-T1'de makale tek değer verir, hangi tarafa ait olduğu
+    # belirsiz (K15): A tarafının satırına yazılır.
+    ("Win Rate tur (%)", "S1", "T1-T2", "T1"): 58,
+    ("Win Rate tur (%)", "S2", "T1-T2", "T1"): 54,
+    ("Win Rate maç (%)", "S1", "T1-T2", "T1"): 58,
+    ("Win Rate maç (%)", "S2", "T1-T2", "T1"): 54,
+    ("Win Rate tur (%)", "S1", "T1-T1", "T1 (A)"): 46,
+    ("Win Rate tur (%)", "S2", "T1-T1", "T1 (A)"): 51,
+    ("Win Rate maç (%)", "S1", "T1-T1", "T1 (A)"): 46,
+    ("Win Rate maç (%)", "S2", "T1-T1", "T1 (A)"): 51,
 }
 SIDES = ("A", "B")
 
@@ -85,6 +95,12 @@ def matchup(record: dict) -> str:
     return f"{record['teams']['A']}-{record['teams']['B']}"
 
 
+def label(record: dict, side: str, name: str) -> str:
+    """İki takım aynıysa (ör. T1-T1) tarafları ayırmak için adın sonuna (A)/(B) eklenir."""
+    teams = record["teams"]
+    return f"{name} ({side})" if teams["A"] == teams["B"] else name
+
+
 def win_rates(matches: list[dict], rounds: list[dict]) -> list[dict]:
     rows = []
     groups = defaultdict(lambda: {"m": [], "r": []})
@@ -95,7 +111,7 @@ def win_rates(matches: list[dict], rounds: list[dict]) -> list[dict]:
     for (scenario, mu), g in sorted(groups.items()):
         n, teams = len(g["m"]), g["m"][0]["teams"]
         for side in SIDES:
-            team = teams[side]
+            team = label(g["m"][0], side, teams[side])
             round_wr = 100 * sum(r["winner"] == side for r in g["r"]) / len(g["r"])
             match_wr = 100 * sum(m["winner_side"] == side for m in g["m"]) / n
             rows.append(row("Win Rate tur (%)", scenario, mu, team, round_wr, n))
@@ -113,7 +129,7 @@ def itsd(rounds: list[dict]) -> tuple[list[dict], list[dict]]:
     for r in rounds:
         for side in SIDES:
             sd = statistics.pstdev([r["final"][f"{side}1"], r["final"][f"{side}2"]])
-            values[(r["scenario"], matchup(r), r["teams"][side], r["round"])].append(sd)
+            values[(r["scenario"], matchup(r), label(r, side, r["teams"][side]), r["round"])].append(sd)
     by_round = [{"scenario": s, "matchup": mu, "team": t, "round": rn,
                  "itsd_mean": statistics.mean(v), "n": len(v)}
                 for (s, mu, t, rn), v in sorted(values.items())]
@@ -132,7 +148,8 @@ def agent_stats(rounds: list[dict]) -> list[dict]:
     bids = defaultdict(list)  # (senaryo, eşleşme, slot, ajan, maç) -> nihai teklifler
     for r in sorted(rounds, key=lambda r: (r["match_id"], r["round"])):
         for slot, bid in r["final"].items():
-            bids[(r["scenario"], matchup(r), slot, r["players"][slot], r["match_id"])].append(bid)
+            bids[(r["scenario"], matchup(r), slot, label(r, slot[0], r["players"][slot]),
+                  r["match_id"])].append(bid)
     per_agent = defaultdict(lambda: {"Varyans": [], "Aralık": [], "CV": [],
                                      "Std": [], "Ortalama teklif": []})
     for (s, mu, slot, agent, _), b in bids.items():
@@ -145,6 +162,19 @@ def agent_stats(rounds: list[dict]) -> list[dict]:
     return [row(metric, s, mu, agent, statistics.mean(v), len(v))
             for (s, mu, slot, agent), stats in sorted(per_agent.items())
             for metric, v in stats.items()]
+
+
+def lower_mean_exceptions(rounds: list[dict]) -> list[dict]:
+    """Ortalaması düşük olan takımın kazanmadığı turlar. İki takımda hedef 0,8 x genel
+    ortalama olduğundan düşük ortalama her zaman hedefe daha yakındır; liste boş olmalı."""
+    out = []
+    for r in rounds:
+        a, b = r["averages"]["A"], r["averages"]["B"]
+        expected = None if a == b else ("A" if a < b else "B")
+        if r["winner"] != expected:
+            out.append({"match_id": r["match_id"], "round": r["round"], "averages": r["averages"],
+                        "target": r["target"], "winner": r["winner"], "expected": expected})
+    return out
 
 
 def row(metric: str, scenario: str, mu: str, who: str, value: float, n: int) -> dict:
@@ -213,7 +243,8 @@ def plot_figures(fig_dir: Path, rows: list[dict], by_round: list[dict], rounds: 
     mean_bid = defaultdict(list)  # (eşleşme, senaryo, slot, ajan, tur) -> seed'ler
     for r in rounds:
         for slot, bid in r["final"].items():
-            mean_bid[(matchup(r), r["scenario"], slot, r["players"][slot], r["round"])].append(bid)
+            mean_bid[(matchup(r), r["scenario"], slot, label(r, slot[0], r["players"][slot]),
+                      r["round"])].append(bid)
 
     for mu in sorted({r["matchup"] for r in by_round}):
         # Grafik 1 (Şekil 3): turlara göre ITSD
@@ -285,6 +316,10 @@ def main() -> None:
     itsd_rows, by_round = itsd(rounds)
     rows = win_rates(matches, rounds) + itsd_rows + agent_stats(rounds)
     write_outputs(args.out, rows, by_round)
+    exceptions = lower_mean_exceptions(rounds)
+    print(f"Düşük ortalama kazanır kontrolü: {len(rounds)} tur, {len(exceptions)} istisna")
+    for e in exceptions:
+        print("  İSTİSNA:", e)
     figures = plot_figures(args.figures, rows, by_round, rounds)
     print(f"{len(matches)} maç, {len(rounds)} tur okundu -> {args.out}, {len(figures)} grafik -> {args.figures}")
     for r in rows:

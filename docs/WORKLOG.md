@@ -166,3 +166,14 @@ T03 ve T04 bulguları açık duruyor; denetim kapsamında düzeltme yoktu.
 - Gizlilik: Bu dosyanın 19, 24 ve 29. satırlarındaki Windows kullanıcı adı içeren yollar `%LOCALAPPDATA%` ile değiştirildi (anlam aynı).
 - `git init` ve ilk commit yapıldı. GitHub bağlantısı (1.2.5) henüz yok.
 - 10.12.2026 — GitHub bağlantısı: `origin` = https://github.com/tumaybarisdurak17-rgb/NewCollabPersona (main dalı push edildi; makale PDF'i depoda yok).
+
+
+### 2026-12-15 / 12-17 — Uygulama, deneyler, K13–K15
+
+- 15.12: Oyun motoru, LLM istemcisi, hafıza/prompt, JSONL kayıt, S1 ve S2 senaryoları, deney çalıştırıcı (commit ce5a20c–d36b676).
+- 16.12: exp01_T1T3 (T1-T3, seed 1–3). Çalıştırıcıya "biten maçı atla, yarım denemeyi işaretle" eklendi (K10, K11). `analysis.py`: Win Rate (tur/maç), ITSD, varyans/aralık/CV, grafikler (K12).
+- 17.12 — **K13:** Bazı S2 yanıtları token sınırında kesiliyordu. `num_predict` 8192, `num_ctx` 24576 yapıldı; `done_reason=length` olan yanıt geçersiz sayılıp yeniden deneniyor.
+- 17.12 — **K14:** Kesik yanıt içeren 6 S2 maçı `EXCLUDED` ile analizden dışlandı (kayıtlar silinmedi). Bu maçlar ve düşen 2 maç exp03_S2_rerun'da yeniden oynandı.
+- 17.12: exp02_T1T3 (seed 4–10), exp03_S2_rerun (8 maç), exp04_T1T1_T1T2 (T1-T1 ve T1-T2, S1+S2, seed 1–10, 40 maç). exp04 iş yerinden çıkış nedeniyle 34. maçtan sonra kesildi, 18.12'de kaldığı yerden tamamlandı; yarım deneme `incomplete` olarak kayıtlı.
+- 18.12 — **K15:** T1-T1'de A ve B tarafı ayrı raporlanıyor; makalenin tek değeri A satırına yazıldı.
+- 18.12: Tüm analiz (60 maç, 600 tur, her eşleşmede n=10): 3 eşleşme için grafikler ve özet tablo. Kontrol: 600 turun hepsinde ortalaması düşük olan takım kazandı (istisna yok).

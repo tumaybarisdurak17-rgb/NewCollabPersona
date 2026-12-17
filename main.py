@@ -64,6 +64,7 @@ def write_meta(out_dir: Path, args: argparse.Namespace) -> None:
         "model": config.MODEL,
         "model_parameters": ollama.show(config.MODEL).parameters,  # temperature dahil
         "num_ctx": config.NUM_CTX,
+        "num_predict": config.NUM_PREDICT,
         "timeout_s": config.TIMEOUT_S,
         "max_retries": config.MAX_RETRIES,
         "starting_hp": config.STARTING_HP,

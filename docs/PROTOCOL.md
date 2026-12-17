@@ -1,7 +1,7 @@
 # CollabPersona — Araştırma Protokolü
 
 **Kaynak:** O. A. Tamer, A. Gümüş, "CollabPersona: A Framework for Collaborative Decision Analysis in Persona Driven LLM-Based Multi-Agent Systems", IEEE MLSP 2025, DOI 10.1109/MLSP62443.2025.11204223.
-**Sürüm:** 10.12.2026 · WBS 2.1 RES-001
+**Sürüm:** 17.12.2026 · WBS 2.1 RES-001
 
 Bu belgede iki şey var: makaleden aldığımız kurallar ve makalenin açık bırakıp bizim karar verdiğimiz noktalar.
 
@@ -58,5 +58,7 @@ Model eğitilmez (fine-tuning yok); her şey prompt üzerinden yürür.
 | K10 | S2'de yorum yazan ajanın gördüğü bilgi | Yorum yazan ajan, takım arkadaşının ilk teklifini gerekçesiyle birlikte görür; kendi ilk teklifini görmez | Makale (Denklem 3) yorumun teklife dayandığını söyler, yazarın kendi teklifini görüp görmediğini belirtmez | Makalede yok |
 | K11 | Çağrı seed'leri | Çağrı seed'leri, maç seed'iyle başlatılan bir rastgele sayı üretecinden sırayla çekilir | Makale belirtmez; bu yöntem tekrarlanabilirlik sağlar | Makalede yok |
 | K12 | CV'nin tanımı | CV her maç için ayrı hesaplanır (popülasyon std / ortalama), sonra seed'ler üzerinden ortalaması alınır | Makale tanımı vermiyor; Şekil 4 ajan başına maç içi değerleri gösteriyor | Makalede yok |
+| K13 | Yanıt uzunluğu ve bağlam penceresi | `num_predict` = 8192, `num_ctx` = 24576 (Seçenek B; VRAM denemesinde %100 GPU'ya sığdı). `done_reason=length` olan yanıt geçersiz sayılır ve yeniden denenir; kesik metin kayda geçer. `calls.jsonl` her denemede `prompt_eval_count`, `eval_count`, `done_reason` tutar | Önceki ayarda bazı S2 yanıtları sınırda kesildi; kesik metinden sayı çekmek ajanın gerçek kararını yansıtmayabilir | Makalede yok |
+| K14 | Kesik yanıt içeren maçlar | Kesik yanıt içeren 6 S2 maçı (exp01 seed 1, 3; exp02 seed 4, 5, 6, 10) analizden dışlanır ve `results/exp03_S2_rerun` içinde yeniden oynanır; düşen 2 maç (exp02 S2 seed 7, 9) da orada oynanır. Eski kayıtlar silinmez; dışlama `analysis.py`'deki `EXCLUDED` listesiyle açıkça yapılır | Kesik yanıtlı maçlar K13 kuralına göre geçersiz kararlar içerir; kayıtları saklamak şeffaflık sağlar | Makalede yok |
 
 **Not:** S1'in denkleminde (Denklem 1) geri bildirim yok, ama metin "önceki geri bildirim bağlamda kalır" diyor. S1'de hiç geri bildirim üretilmediği için bu ifade dikkate alınmaz.

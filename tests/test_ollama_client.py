@@ -12,11 +12,13 @@ def fake_chat(replies: list):
     """Sırayla verilen yanıtları döndüren sahte model; Exception ise fırlatır."""
     it = iter(replies)
 
-    def chat_fn(system: str, user: str, seed: int) -> str:
+    def chat_fn(system: str, user: str, seed: int) -> tuple[str, dict]:
         reply = next(it)
         if isinstance(reply, Exception):
             raise reply
-        return reply
+        if isinstance(reply, tuple):  # (metin, done_reason)
+            return reply[0], {"done_reason": reply[1]}
+        return reply, {"done_reason": "stop"}
 
     return chat_fn
 
@@ -44,6 +46,17 @@ class CallWithRetryTests(unittest.TestCase):
         self.assertIsNone(logs[2]["error"])
         # her denemede farklı seed
         self.assertEqual(len({r["call_seed"] for r in logs}), 3)
+
+    def test_truncated_response_is_logged_and_retried(self) -> None:
+        logs: list[dict] = []
+        chat_fn = fake_chat([("My final bid is 40 and then", "length"), "My final bid is 22"])
+        _, bid = call_with_retry("S", "U", random.Random(1), extract_bid, logs.append, chat_fn)
+        self.assertEqual(bid, 22)  # kesik yanıttaki 40 kullanılmadı
+        self.assertEqual(logs[0]["done_reason"], "length")
+        self.assertEqual(logs[0]["raw_response"], "My final bid is 40 and then")
+        self.assertIsNone(logs[0]["number"])
+        self.assertIn("length", logs[0]["error"])
+        self.assertEqual(logs[1]["done_reason"], "stop")
 
     def test_raises_after_all_attempts_fail(self) -> None:
         logs: list[dict] = []

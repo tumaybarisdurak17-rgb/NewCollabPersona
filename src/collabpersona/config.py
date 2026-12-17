@@ -10,7 +10,8 @@ HP_WARNING_THRESHOLD = 3  # K5: HP <= 3 olunca uyarı
 MODEL = "qwen3.5:4b-q4_K_M"
 TIMEOUT_S = 180  # tek çağrı için en uzun bekleme (saniye)
 MAX_RETRIES = 3  # ilk denemeden sonra en fazla 3 yeniden deneme
-NUM_CTX = 8192  # bağlam penceresi; 10 turluk geçmiş kesilmesin diye
+NUM_CTX = 24576  # K13: bağlam penceresi (prompt + yanıt sığmalı)
+NUM_PREDICT = 8192  # K13: yanıt için en çok token; aşılırsa done_reason=length
 RESULTS_DIR = "results"
 
 # --- Personalar (Şekil 2, metinler birebir) ---

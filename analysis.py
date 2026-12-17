@@ -45,6 +45,17 @@ PAPER = {
 }
 SIDES = ("A", "B")
 
+# K14: kesik yanıt (done_reason=length) içeren S2 maçları analizden dışlanır;
+# kayıtlar silinmez, maçlar results/exp03_S2_rerun içinde yeniden oynanır.
+EXCLUDED = {
+    ("exp01_T1T3", "S2_T1vT3_seed1"),
+    ("exp01_T1T3", "S2_T1vT3_seed3"),
+    ("exp02_T1T3", "S2_T1vT3_seed4"),
+    ("exp02_T1T3", "S2_T1vT3_seed5"),
+    ("exp02_T1T3", "S2_T1vT3_seed6"),
+    ("exp02_T1T3", "S2_T1vT3_seed10"),
+}
+
 
 def read_jsonl(path: Path) -> list[dict]:
     if not path.exists():
@@ -54,10 +65,11 @@ def read_jsonl(path: Path) -> list[dict]:
 
 
 def load(folders: list[Path]) -> tuple[list[dict], list[dict]]:
-    """Tamamlanmış maçları ve onların turlarını döndürür."""
+    """Tamamlanmış maçları ve onların turlarını döndürür (EXCLUDED hariç)."""
     matches, rounds, seen = [], [], {}
     for folder in folders:
-        ok = [m for m in read_jsonl(folder / "matches.jsonl") if m["status"] == "ok"]
+        ok = [m for m in read_jsonl(folder / "matches.jsonl")
+              if m["status"] == "ok" and (folder.name, m["match_id"]) not in EXCLUDED]
         for m in ok:
             if m["match_id"] in seen:
                 raise ValueError(f"{m['match_id']} hem {seen[m['match_id']]} hem {folder} içinde tamamlanmış.")

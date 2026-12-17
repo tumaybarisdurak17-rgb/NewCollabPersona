@@ -10,13 +10,13 @@ from src.collabpersona.run_logger import RunLogger
 from src.collabpersona.scenarios import run_match
 
 
-def fake_chat(system: str, user: str, seed: int) -> str:
+def fake_chat(system: str, user: str, seed: int) -> tuple[str, dict]:
     """A takımı hep 20, B takımı hep 60 der; yorum isteğine metin döner."""
     if "brief feedback" in user:
-        return "Looks reasonable."
+        return "Looks reasonable.", {"done_reason": "stop"}
     bid = 20 if "You are on Team A" in system else 60
     phrase = "I propose the number" if "I propose the number X" in user else "My final bid is"
-    return f"Some reasoning. {phrase} {bid}"
+    return f"Some reasoning. {phrase} {bid}", {"done_reason": "stop"}
 
 
 def read_jsonl(folder: str, kind: str) -> list[dict]:
@@ -61,7 +61,7 @@ class S1Tests(unittest.TestCase):
     def test_failed_call_marks_match_failed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(LLMCallError):
-                run_match("T1", "T2", "S1", 1, RunLogger(tmp), lambda s, u, seed: "no bid")
+                run_match("T1", "T2", "S1", 1, RunLogger(tmp), lambda s, u, seed: ("no bid", {"done_reason": "stop"}))
             matches = read_jsonl(tmp, "matches")
         self.assertEqual(matches[0]["status"], "failed")
 

@@ -1,0 +1,38 @@
+{
+  "started": "2026-12-17T19:32:07",
+  "git_commit": "a4692e8",
+  "hostname": "TümayBarisDURAK",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU, 8151 MiB, 610.62",
+  "args": {
+    "scenarios": [
+      "S1",
+      "S2"
+    ],
+    "matchups": [
+      "T1-T1",
+      "T1-T2"
+    ],
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "out": "results/exp04_T1T1_T1T2"
+  },
+  "model": "qwen3.5:4b-q4_K_M",
+  "model_parameters": "presence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+  "num_ctx": 24576,
+  "num_predict": 8192,
+  "timeout_s": 180,
+  "max_retries": 3,
+  "starting_hp": 10,
+  "num_rounds": 10,
+  "hp_warning_threshold": 3
+}

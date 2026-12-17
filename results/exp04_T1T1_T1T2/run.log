@@ -1,0 +1,42 @@
+Yarım kalmış deneme işaretlendi: S2_T1vT1_seed9 (TümayBarisDURAK_20261217_183109)
+Çıktı klasörü: results\exp04_T1T1_T1T2 (tamamlanmış maç: 34)
+S1_T1vT1_seed1: zaten tamamlanmış, atlandı
+S1_T1vT2_seed1: zaten tamamlanmış, atlandı
+S2_T1vT1_seed1: zaten tamamlanmış, atlandı
+S2_T1vT2_seed1: zaten tamamlanmış, atlandı
+S1_T1vT1_seed2: zaten tamamlanmış, atlandı
+S1_T1vT2_seed2: zaten tamamlanmış, atlandı
+S2_T1vT1_seed2: zaten tamamlanmış, atlandı
+S2_T1vT2_seed2: zaten tamamlanmış, atlandı
+S1_T1vT1_seed3: zaten tamamlanmış, atlandı
+S1_T1vT2_seed3: zaten tamamlanmış, atlandı
+S2_T1vT1_seed3: zaten tamamlanmış, atlandı
+S2_T1vT2_seed3: zaten tamamlanmış, atlandı
+S1_T1vT1_seed4: zaten tamamlanmış, atlandı
+S1_T1vT2_seed4: zaten tamamlanmış, atlandı
+S2_T1vT1_seed4: zaten tamamlanmış, atlandı
+S2_T1vT2_seed4: zaten tamamlanmış, atlandı
+S1_T1vT1_seed5: zaten tamamlanmış, atlandı
+S1_T1vT2_seed5: zaten tamamlanmış, atlandı
+S2_T1vT1_seed5: zaten tamamlanmış, atlandı
+S2_T1vT2_seed5: zaten tamamlanmış, atlandı
+S1_T1vT1_seed6: zaten tamamlanmış, atlandı
+S1_T1vT2_seed6: zaten tamamlanmış, atlandı
+S2_T1vT1_seed6: zaten tamamlanmış, atlandı
+S2_T1vT2_seed6: zaten tamamlanmış, atlandı
+S1_T1vT1_seed7: zaten tamamlanmış, atlandı
+S1_T1vT2_seed7: zaten tamamlanmış, atlandı
+S2_T1vT1_seed7: zaten tamamlanmış, atlandı
+S2_T1vT2_seed7: zaten tamamlanmış, atlandı
+S1_T1vT1_seed8: zaten tamamlanmış, atlandı
+S1_T1vT2_seed8: zaten tamamlanmış, atlandı
+S2_T1vT1_seed8: zaten tamamlanmış, atlandı
+S2_T1vT2_seed8: zaten tamamlanmış, atlandı
+S1_T1vT1_seed9: zaten tamamlanmış, atlandı
+S1_T1vT2_seed9: zaten tamamlanmış, atlandı
+S2 T1-T1 seed=9: turlar {'A': 5, 'B': 4}, HP {'A': 6, 'B': 5}, kazanan T1 (22.2 dk)
+S2 T1-T2 seed=9: turlar {'A': 8, 'B': 1}, HP {'A': 9, 'B': 2}, kazanan T1 (13.0 dk)
+S1 T1-T1 seed=10: turlar {'A': 3, 'B': 6}, HP {'A': 4, 'B': 7}, kazanan T1 (7.2 dk)
+S1 T1-T2 seed=10: turlar {'A': 9, 'B': 1}, HP {'A': 9, 'B': 1}, kazanan T1 (4.4 dk)
+S2 T1-T1 seed=10: turlar {'A': 5, 'B': 4}, HP {'A': 6, 'B': 5}, kazanan T1 (25.0 dk)
+S2 T1-T2 seed=10: turlar {'A': 7, 'B': 2}, HP {'A': 8, 'B': 3}, kazanan T1 (9.8 dk)

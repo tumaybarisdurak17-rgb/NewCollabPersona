@@ -175,5 +175,5 @@ T03 ve T04 bulguları açık duruyor; denetim kapsamında düzeltme yoktu.
 - 17.12 — **K13:** Bazı S2 yanıtları token sınırında kesiliyordu. `num_predict` 8192, `num_ctx` 24576 yapıldı; `done_reason=length` olan yanıt geçersiz sayılıp yeniden deneniyor.
 - 17.12 — **K14:** Kesik yanıt içeren 6 S2 maçı `EXCLUDED` ile analizden dışlandı (kayıtlar silinmedi). Bu maçlar ve düşen 2 maç exp03_S2_rerun'da yeniden oynandı.
 - 17.12: exp02_T1T3 (seed 4–10), exp03_S2_rerun (8 maç), exp04_T1T1_T1T2 (T1-T1 ve T1-T2, S1+S2, seed 1–10, 40 maç). exp04 iş yerinden çıkış nedeniyle 34. maçtan sonra kesildi, 18.12'de kaldığı yerden tamamlandı; yarım deneme `incomplete` olarak kayıtlı.
-- 18.12 — **K15:** T1-T1'de A ve B tarafı ayrı raporlanıyor; makalenin tek değeri A satırına yazıldı.
+- 18.12 — **K15:** T1-T1'de A ve B tarafı ayrı raporlanıyor; makalenin tek değeri A satırına yazıldı. Proje sahibi onayladı (18.12).
 - 18.12: Tüm analiz (60 maç, 600 tur, her eşleşmede n=10): 3 eşleşme için grafikler ve özet tablo. Kontrol: 600 turun hepsinde ortalaması düşük olan takım kazandı (istisna yok).

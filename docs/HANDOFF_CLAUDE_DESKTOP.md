@@ -1,6 +1,6 @@
 # CollabPersona — Claude Desktop için devir notu
 
-Tarih: 10.12.2026 · Hazırlayan: Claude Code (VS Code)
+Tarih: 10.12.2026 · Son güncelleme: 19.12.2026 (deneyler bitti) · Hazırlayan: Claude Code (VS Code)
 
 ## 1. Rollerin dağılımı
 
@@ -56,15 +56,17 @@ Tarih: 10.12.2026 · Hazırlayan: Claude Code (VS Code)
   - Teklif seyri; ek analiz olarak CV (değişim katsayısı)
 - **Makaledeki model:** Qwen2.5-32B (Ollama üzerinden). **Bizimki:** `qwen3.5:4b-q4_K_M`. Bu yüzden çalışma birebir bir tekrar değil, farklı bir modelle yeniden uygulamadır.
 
-## 4. Şu anki durum (10.12.2026)
+## 4. Şu anki durum (19.12.2026)
 
-- **Kod:**
-  - `src/collabpersona/ollama_client.py`: Modelden 1–100 arası sayı istiyor.
-  - `response_validator.py`: Yanıtın geçerli bir sayı olup olmadığını denetliyor.
-  - `game_engine.py`: Hedefi ve hedefe en yakın takımı hesaplıyor; beraberlikte berabere kalan bütün takımları döndürüyor. HP kuralı henüz yok.
-- **Testler:** `unittest` ile 6 testin 6'sı geçti.
-- **Git:** Yerel depo ve GitHub (`tumaybarisdurak17-rgb/NewCollabPersona`, `main`) bağlı.
-- **Henüz yok:** Personalar, S1, S2, deney koşturucu, metrikler, gerçek deney verisi.
+- **Deneyler bitti.** 6 eşleşme (T1-T1, T1-T2, T1-T3, T2-T2, T2-T3, T3-T3) × 2 senaryo (S1, S2) × 10 seed = **120 geçerli maç, 1200 tur**. Model: `qwen3.5:4b-q4_K_M`.
+  - `results/exp01_T1T3`, `exp02_T1T3`, `exp03_S2_rerun` (K14 tekrar oyunları), `exp04_T1T1_T1T2`: notebook (RTX 5060).
+  - `results/exp05_T2T2_T2T3_T3T3`: masaüstü (RTX 4070 Ti SUPER).
+- **Kararlar:** K1–K15 `docs/PROTOCOL.md` içinde.
+- **Kod:** oyun motoru, LLM istemcisi, prompt/hafıza, JSONL kayıt, S1, S2, deney çalıştırıcı (`main.py`), analiz (`analysis.py`). `unittest`: 24/24.
+- **Analiz:** `analysis.py` beş klasörle çalıştırıldı. Tablo 1'in tamamı (tur bazlı Win Rate, makaleyle yan yana), ITSD S1/S2 tablosu, 19 grafik. "Ortalaması düşük takım kazanır" kontrolü 1200 turda istisnasız.
+  - Çıktılar (`results/analysis`, `results/figures`) Git'te değil; ham verilerden her an yeniden üretilir.
+- **Git:** GitHub (`tumaybarisdurak17-rgb/NewCollabPersona`, `main`).
+- **Açık nokta:** K7 "ana deneyin modeli pilottan sonra seçilir" diyor; bütün deneyler 4B ile yapıldı ama bu seçim protokole karar olarak yazılmadı.
 
 ## 5. Plan (WBS)
 
@@ -75,50 +77,28 @@ Tarih: 10.12.2026 · Hazırlayan: Claude Code (VS Code)
    - 1.2 GIT-001 ✅ (GitHub dahil)
    - 1.3 DOC-001 ⏸️
 2. **Bilimsel tasarım**
-   - 2.1 RES-001
-     - 2.1.1 Makaleden kuralları çıkarmak ✅
-     - 2.1.2 Belirsizlik kararları ⏳ **← ŞU AN BURADAYIZ**
-     - 2.1.3 `docs/PROTOCOL.md` ⏳
-   - 2.2 DATA-001 ⏳
-     - 2.2.1 Personalar
-     - 2.2.2 Takımlar
-     - 2.2.3 Deney ayarları
-3. **ENG-001 Oyun motoru**
-   - 3.1 Hedef ve en yakın takım ✅
-   - 3.2 HP ⏳
-   - 3.3 Beraberlik ⏳
-   - 3.4 Maç sonucu ⏳
-   - 3.5 Sahte tekliflerle tam maç testi ⏳
-4. **LLM ve hafıza**
-   - 4.1 LLM-001 ⏳: zaman aşımı, seed, temperature, yanıttan sayıyı çekme, yeniden deneme
-   - 4.2 MEM-001 ⏳: prompt'un parçaları (kurallar S, persona Pᵢ, takım arkadaşı Tᵢ, geçmiş H)
-   - 4.3 LOG-001 ⏳: her model çağrısını JSONL dosyasına kaydetmek
-5. **S1-001** ⏳ Tek başına düşünen ajanlarla uçtan uca maç
-6. **S2-001** ⏳ İlk teklif → yorum → son teklif
+   - 2.1 RES-001 ✅ Kurallar, K1–K15 kararları, `docs/PROTOCOL.md`
+   - 2.2 DATA-001 ✅ Personalar, takımlar, deney ayarları (tek config dosyası)
+3. **ENG-001 Oyun motoru** ✅ Hedef, HP, beraberlik (K2), maç sonucu (K9), sahte tekliflerle tam maç testi
+4. **LLM ve hafıza** ✅
+   - 4.1 LLM-001 ✅ zaman aşımı, seed, yanıttan sayıyı çekme, yeniden deneme, kesik yanıt kuralı (K13)
+   - 4.2 MEM-001 ✅ prompt'un parçaları (S, Pᵢ, Tᵢ, H), HP ≤ 3 uyarısı
+   - 4.3 LOG-001 ✅ her model çağrısı JSONL'de
+5. **S1-001** ✅
+6. **S2-001** ✅
 7. **Deney yönetimi ve metrikler**
-   - 7.1 EXP-001 ⏳ Deney koşturucu
-   - 7.2 MET-001 ⏳ Metrikler
+   - 7.1 EXP-001 ✅ Deney çalıştırıcı (biten maçı atlar, yarım denemeyi işaretler)
+   - 7.2 MET-001 ✅ Metrikler (`analysis.py`)
    - 7.3 EXT-001 ⏸️ Hibrit S1–S2 maçları
 8. **Deney ve analiz**
-   - 8.1 PILOT ⏳: T1–T3 eşleşmesinde bir S1 ve bir S2 maçı
-   - 8.2 RUN ⏳: Önce T1'in T1, T2 ve T3'e karşı maçları, S1 ve S2, 10 seed (60 maç, yaklaşık 4.800 model çağrısı); sonra diğer eşleşmeler
-   - 8.3 ANA ⏳: Grafikler ve makaleyle karşılaştırma
+   - 8.1 PILOT: ayrı bir pilot kaydı yok; deneyler exp01 (T1-T3, seed 1–3) ile başladı
+   - 8.2 RUN ✅ 6 eşleşme × S1/S2 × 10 seed = 120 maç
+   - 8.3 ANA 🟡 Tablo 1, ITSD tablosu ve grafikler hazır; makaleyle yazılı karşılaştırma bekliyor **← ŞU AN BURADAYIZ**
 9. **REL-001** ⏳ Demo ve seminer sunumu
 
-## 6. Öğrencinin kararını bekleyen konular (2.1.2)
+## 6. Kararlar
 
-| # | Belirsizlik | Claude Code'un önerisi |
-|---|---|---|
-| K1 | Win Rate'in paydası. Makale "maç" diyor, ama Tablo 1'deki değerler (46, 58, 63) 10 maçla çıkamaz | Hem tur bazlı hem maç bazlı hesaplamak |
-| K2 | Turda beraberlik kuralı makalede yok | Kimse HP kaybetmesin, tur "berabere" diye kaydedilsin |
-| K3 | ITSD'deki standart sapmanın türü belirtilmemiş | Popülasyon (1/n), makalenin 6. formülüyle tutarlı |
-| K4 | Maçlar arası hafıza | Her maç sıfırdan başlasın |
-| K5 | HP uyarı eşiği makalede yok | HP ≤ 3 (bizim seçimimiz olarak belgelenir) |
-| K6 | Tam prompt metinleri makalede yok | Önce yazarların GitHub'ını aramak; yoksa makaleye sadık kalarak kendimiz yazmak |
-| K7 | Model | Geliştirme 4B ile; ana deneyin modeline pilottan sonra karar vermek (ev bilgisayarı: `qwen2.5:14b` olabilir) |
-| K8 | temperature makalede verilmemiş | Model varsayılanı kalsın ve kaydedilsin; her tekrar farklı seed ile koşsun |
-
-Bir de çelişki var: S1'in formülünde geri bildirim yok, ama metin "önceki geri bildirim bağlamda kalır" diyor. S1'de geri bildirim hiç olmadığı için yok sayılabilir.
+K1–K15'in hepsi verildi ve `docs/PROTOCOL.md` içinde gerekçeleriyle kayıtlı. Bu bölümdeki eski öneri tablosu (10.12, K1–K8) kaldırıldı; geçerli metin protokoldür.
 
 ## 7. İki Claude arasındaki mesaj biçimi
 

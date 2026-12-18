@@ -9,8 +9,10 @@ failed ve incomplete denemeler dışlanır. Aynı match_id iki klasörde de
 tamamlanmışsa hata verir (aynı maç iki kez sayılmasın).
 
 Çıktılar (--out):
-    summary.csv / summary.md — bizim değerler ve makale değerleri yan yana
+    summary.csv / summary.md — bizim değerler ve makale değerleri yan yana;
+                               summary.md başında Tablo 1 ve ITSD (S1/S2) tabloları
     itsd_by_round.csv        — tur tur ITSD (Şekil 3 için)
+    --figures                — eşleşme başına grafikler ve fig3_itsd_by_round_all.png
 
 Metrikler:
     Win Rate (K1): tur bazında ve maç bazında, yüzde. Beraberlikler (K2, K9)
@@ -30,7 +32,6 @@ from collections import defaultdict
 from pathlib import Path
 
 # Makale değerleri (Tamer & Gümüş 2025). Anahtar: (metrik, senaryo, eşleşme, kim).
-# Win Rate'in paydası makalede belirsiz (K1): değer iki satıra da yazılır.
 PAPER = {
     ("Varyans", "S1", "T1-T3", "Robbie Cruz"): 470.15,
     ("Aralık", "S1", "T1-T3", "Robbie Cruz"): 67.2,
@@ -38,22 +39,36 @@ PAPER = {
     ("CV", "S2", "T1-T3", "Robbie Cruz"): 0.283,
     ("CV", "S1", "T1-T3", "Rachel Stein"): 0.473,
     ("CV", "S2", "T1-T3", "Rachel Stein"): 0.163,
-    ("Win Rate tur (%)", "S1", "T1-T3", "T1"): 63,
-    ("Win Rate tur (%)", "S2", "T1-T3", "T1"): 53,
-    ("Win Rate maç (%)", "S1", "T1-T3", "T1"): 63,
-    ("Win Rate maç (%)", "S2", "T1-T3", "T1"): 53,
-    # Tablo 1, T1 satırı. T1-T1'de makale tek değer verir, hangi tarafa ait olduğu
-    # belirsiz (K15): A tarafının satırına yazılır.
-    ("Win Rate tur (%)", "S1", "T1-T2", "T1"): 58,
-    ("Win Rate tur (%)", "S2", "T1-T2", "T1"): 54,
-    ("Win Rate maç (%)", "S1", "T1-T2", "T1"): 58,
-    ("Win Rate maç (%)", "S2", "T1-T2", "T1"): 54,
-    ("Win Rate tur (%)", "S1", "T1-T1", "T1 (A)"): 46,
-    ("Win Rate tur (%)", "S2", "T1-T1", "T1 (A)"): 51,
-    ("Win Rate maç (%)", "S1", "T1-T1", "T1 (A)"): 46,
-    ("Win Rate maç (%)", "S2", "T1-T1", "T1 (A)"): 51,
 }
+TEAMS = ("T1", "T2", "T3")
 SIDES = ("A", "B")
+
+# Tablo 1 (makale s. 6): satır takımının sütun takımına karşı Win Rate'i (%).
+# Makalede * (χ² ile anlamlı, p < 0,05): S1 T1-T2, S1 T1-T3, S2 T1-T2.
+TABLE1 = {
+    "S1": {"T1": {"T1": 46, "T2": 58, "T3": 63},
+           "T2": {"T1": 25, "T2": 46, "T3": 48},
+           "T3": {"T1": 28, "T2": 43, "T3": 38}},
+    "S2": {"T1": {"T1": 51, "T2": 54, "T3": 53},
+           "T2": {"T1": 34, "T2": 41, "T3": 34},
+           "T3": {"T1": 35, "T2": 44, "T3": 53}},
+}
+
+
+def table1_key(team: str, opponent: str) -> tuple[str, str]:
+    """Bizim kayıtlarda eşleşme küçük numaralı takım önde yazılır (ör. T1-T3; T3 B tarafı).
+    Kendi kendine eşleşmede makale tek değer verir; A tarafına yazılır (K15)."""
+    mu = "-".join(sorted((team, opponent)))
+    return mu, f"{team} (A)" if team == opponent else team
+
+
+# Win Rate'in paydası makalede belirsiz (K1); tur bazlı değer ana ölçüdür, makale değeri
+# maç satırına da yazılır.
+PAPER.update({(metric, s, *table1_key(team, opp)): value
+              for s, by_team in TABLE1.items()
+              for team, by_opp in by_team.items()
+              for opp, value in by_opp.items()
+              for metric in ("Win Rate tur (%)", "Win Rate maç (%)")})
 
 # K14: kesik yanıt (done_reason=length) içeren S2 maçları analizden dışlanır;
 # kayıtlar silinmez, maçlar results/exp03_S2_rerun içinde yeniden oynanır.
@@ -196,7 +211,55 @@ def write_outputs(out: Path, rows: list[dict], by_round: list[dict]) -> None:
               f"{r['ours']} | {r['paper']} | {r['n_seeds']} |" for r in rows]
     lines += ["", "Win Rate'in paydası makalede belirsiz (K1); makale değeri iki satıra da yazıldı.",
               "Makale 10 seed kullanır; bizim n sütununa bakın.", ""] + s1_s2_lines(rows)
+    lines = table1_lines(rows) + itsd_lines(rows) + ["## Tüm metrikler", ""] + lines
     (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def table1_lines(rows: list[dict]) -> list[str]:
+    """Tablo 1 biçiminde tur bazlı Win Rate (K1): satır takımının sütun takımına karşı
+    kazandığı turların yüzdesi; her hücrede bizim / makale. Kendi kendine eşleşmede
+    A ve B tarafı ayrı verilir (K15)."""
+    value = {(r["scenario"], r["matchup"], r["who"]): r["ours"]
+             for r in rows if r["metric"] == "Win Rate tur (%)"}
+    ties = {(r["scenario"], r["matchup"]): r["ours"]
+            for r in rows if r["metric"] == "Beraberlik tur (%)"}
+    def fmt(v: float | None) -> str:
+        return "—" if v is None else f"{v:.0f}"
+
+    lines = ["## Tablo 1 — tur bazlı Win Rate (%), bizim / makale", ""]
+    for s in SCENARIOS:
+        lines += [f"**{s}**", "", "| Takım | " + " | ".join(f"vs {t}" for t in TEAMS) + " |",
+                  "|---|" + "---|" * len(TEAMS)]
+        for team in TEAMS:
+            cells = []
+            for opp in TEAMS:
+                mu, who = table1_key(team, opp)
+                if team == opp:
+                    ours = (f"A {fmt(value.get((s, mu, f'{team} (A)')))} · "
+                            f"B {fmt(value.get((s, mu, f'{team} (B)')))}")
+                else:
+                    ours = fmt(value.get((s, mu, who)))
+                cells.append(f"{ours} / {TABLE1[s][team][opp]}")
+            lines.append(f"| {team} | " + " | ".join(cells) + " |")
+        tie_text = ", ".join(f"{mu} {fmt(v)}" for (sc, mu), v in sorted(ties.items()) if sc == s)
+        lines += ["", f"Beraber biten turlar (%): {tie_text}", ""]
+    lines += ["Kendi kendine eşleşmede makalenin tek değeri A tarafıyla karşılaştırılır (K15).",
+              "Makalede * (χ², p < 0,05): S1 T1-T2, S1 T1-T3, S2 T1-T2.", ""]
+    return lines
+
+
+def itsd_lines(rows: list[dict]) -> list[str]:
+    """Takım başına ortalama ITSD (tüm turlar ve seed'ler), S1 ve S2 yan yana."""
+    value = {(r["scenario"], r["matchup"], r["who"]): r for r in rows if r["metric"] == "ITSD"}
+    keys = sorted({(mu, who) for (_, mu, who) in value})
+    lines = ["## ITSD — takım başına ortalama (pop. std, tüm turlar ve seed'ler)", "",
+             "| Eşleşme | Takım | S1 | S2 | S2 − S1 | n (seed) S1/S2 |", "|---|---|---|---|---|---|"]
+    for mu, who in keys:
+        s1, s2 = value.get(("S1", mu, who)), value.get(("S2", mu, who))
+        diff = f"{s2['ours'] - s1['ours']:.2f}" if s1 and s2 else ""
+        lines.append(f"| {mu} | {who} | {s1['ours'] if s1 else ''} | {s2['ours'] if s2 else ''} | "
+                     f"{diff} | {s1['n_seeds'] if s1 else ''}/{s2['n_seeds'] if s2 else ''} |")
+    return lines + ["", "Makale ITSD için sayısal değer vermez (yalnızca Şekil 3, T1 eşleşmeleri).", ""]
 
 
 def s1_s2_lines(rows: list[dict]) -> list[str]:
@@ -251,10 +314,11 @@ def plot_figures(fig_dir: Path, rows: list[dict], by_round: list[dict], rounds: 
         fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
         for ax, s in zip(axes, SCENARIOS):
             data = [x for x in by_round if x["matchup"] == mu and x["scenario"] == s]
-            for i, team in enumerate(sorted({x["team"] for x in data})):
+            for team in sorted({x["team"] for x in data}):
                 pts = [(x["round"], x["itsd_mean"]) for x in data if x["team"] == team]
                 ax.plot(*zip(*pts), marker="o", markersize=5, linewidth=2,
-                        color=team_color.get(team, COLORS[i]), label=team)
+                        color=team_color[team.split()[0]],
+                        linestyle="--" if team.endswith("(B)") else "-", label=team)
             n = max((x["n"] for x in data), default=0)
             style(ax, f"{s} (n={n} seed)", "Tur", "ITSD (pop. std)")
             ax.set_xticks(range(1, 11))
@@ -295,6 +359,26 @@ def plot_figures(fig_dir: Path, rows: list[dict], by_round: list[dict], rounds: 
         fig.suptitle(f"Ajanların tur tur ortalama teklifi (seed ortalaması) — {mu}",
                      color=INK, x=0.01, ha="left")
         saved.append(save(fig, fig_dir / f"fig5_mean_bid_by_round_{mu}.png", plt))
+
+    # Grafik 4 (Şekil 3 düzeni): bütün eşleşmeler; üst satır S1, alt satır S2.
+    # Renk takımı izler; kendi kendine eşleşmede B tarafı kesikli çizgi. Satır içinde ortak y.
+    mus = sorted({r["matchup"] for r in by_round})
+    fig, axes = plt.subplots(2, len(mus), figsize=(3.2 * len(mus), 6.5), sharey="row", squeeze=False)
+    for i, s in enumerate(SCENARIOS):
+        for j, mu in enumerate(mus):
+            ax = axes[i][j]
+            data = [x for x in by_round if x["matchup"] == mu and x["scenario"] == s]
+            for team in sorted({x["team"] for x in data}):
+                pts = [(x["round"], x["itsd_mean"]) for x in data if x["team"] == team]
+                ax.plot(*zip(*pts), marker="o", markersize=3, linewidth=1.8,
+                        color=team_color[team.split()[0]],
+                        linestyle="--" if team.endswith("(B)") else "-", label=team)
+            style(ax, f"{s} · {mu}", "Tur" if i == 1 else "", "ITSD" if j == 0 else "")
+            ax.set_xticks(range(1, 11, 3))
+            ax.legend(frameon=False, fontsize=8)
+    fig.suptitle("Turlara göre ITSD, bütün eşleşmeler (seed ortalaması, pop. std)",
+                 color=INK, x=0.01, ha="left")
+    saved.append(save(fig, fig_dir / "fig3_itsd_by_round_all.png", plt))
     return saved
 
 

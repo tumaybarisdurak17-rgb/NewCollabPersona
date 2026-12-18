@@ -12,13 +12,31 @@ Bu çalışmada, Tamer ve Gümüş'ün (IEEE MLSP 2025) persona tabanlı yapay z
 | 10.12.2026 | 2.1.1 RES-001 | Makale incelendi; oyun kuralları, senaryolar ve metrikler çıkarıldı | Makalenin açık bıraktığı 8 nokta listelendi |
 | 10.12.2026 | 1.2.5 GIT-001 | GitHub deposu kuruldu, README'ye proje özeti eklendi | 6/6 test geçti; commit `f8ab5b0` |
 | 10.12.2026 | 2.1.2–2.1.3 RES-001 | Belirsiz noktalar için verilen 8 karar (K1–K8) kayda geçirildi | `docs/PROTOCOL.md` |
+| 15.12.2026 | 2.2, 3, 4, 5, 6, 7.1 | Personalar ve takımlar, tam maç kuralları, LLM istemcisi, prompt/hafıza, JSONL kayıt, S1, S2, deney çalıştırıcı | Commit `ce5a20c`–`d36b676` |
+| 16.12.2026 | 7.1, 7.2, 8.2 | exp01 (T1-T3, seed 1–3); çalıştırıcıya kaldığı yerden devam; `analysis.py`; K10–K12 | Commit `66f7bf4`–`fc9f4d5` |
+| 17.12.2026 | 4.1, 8.2 | Kesik yanıt kuralı (K13) ve dışlama (K14); exp02, exp03 (tekrar oyunları), exp04 başladı | Commit `c7f400b`, `a4692e8` |
+| 18.12.2026 | 8.2, 8.3 | exp04 tamamlandı (T1-T1, T1-T2); T1 satırı analizi; K15; K1'de tur bazlı ana ölçü kararı | Commit `2740537`–`de109d0` |
+| 18–19.12.2026 | 8.2 | exp05 (T2-T2, T2-T3, T3-T3; S1+S2; seed 1–10), masaüstü bilgisayarda; 60 maçın hepsi `ok` | Commit `902e8e5` |
+| 19.12.2026 | 8.3 | Tüm deneylerin analizi: 120 maç, 1200 tur. Tablo 1'in tamamı makaleyle yan yana, ITSD S1/S2 tablosu, 19 grafik. Düşük ortalama kazanır kontrolü: 1200 turda 0 istisna | `analysis.py`; 24/24 test |
+
+**Deneyler bitti:** 6 eşleşme × 2 senaryo × 10 seed = 120 maç.
+
+## Ortam (deney bilgisayarları)
+
+| | Notebook | Masaüstü |
+|---|---|---|
+| GPU | NVIDIA RTX 5060 Laptop, 8 GB (sürücü 610.62) | NVIDIA RTX 4070 Ti SUPER, 16 GB (sürücü 616.64) |
+| Ollama | 0.40.19 (AUD-001, 03.12) | 0.40.23 (18.12) |
+| Deneyler | exp01, exp02, exp03, exp04 | exp05 |
+| Python / `ollama` paketi | 3.10.11 / 0.6.3 | 3.10.11 / 0.6.3 |
+
+Ortak: model `qwen3.5:4b-q4_K_M`, digest `d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04` (iki bilgisayarda aynı); çağrıda `think=False`; model varsayılanları (temperature 1, top_k 20, top_p 0.95, presence_penalty 1.5); `num_ctx` 24576, `num_predict` 8192 (K13). Her deneyin `meta.json` dosyası hostname ve GPU bilgisini tutar.
 
 ## Sıradaki adımlar
 
-1. **2.2 DATA-001:** Altı personanın ve üç takımın tanımlanması, deney ayarlarının tek yerde toplanması.
-2. **3 ENG-001:** Oyun motorunun tamamlanması (HP kaybı, beraberlik ve maç sonucu) ve yapay zekâ olmadan sahte tekliflerle tam bir maçın test edilmesi.
-3. **4 LLM-001 / MEM-001 / LOG-001:** Modelle güvenilir bağlantı, ajan prompt'larının kurulması, her model yanıtının kaydedilmesi.
-4. **5 S1-001 ve 8.1 PILOT:** Tek başına düşünen ajanlarla ilk gerçek maç.
+1. **8.3 ANA:** Tablo 1 ve ITSD sonuçlarının makaleyle yazılı karşılaştırması (farkların ve olası nedenlerinin yorumu).
+2. **K7:** Ana deneyin 4B modelle yapıldığının protokole karar olarak yazılması (proje sahibinin onayıyla).
+3. **9 REL-001:** Seminer sunumu.
 
 ---
 
@@ -171,9 +189,16 @@ T03 ve T04 bulguları açık duruyor; denetim kapsamında düzeltme yoktu.
 ### 2026-12-15 / 12-17 — Uygulama, deneyler, K13–K15
 
 - 15.12: Oyun motoru, LLM istemcisi, hafıza/prompt, JSONL kayıt, S1 ve S2 senaryoları, deney çalıştırıcı (commit ce5a20c–d36b676).
-- 16.12: exp01_T1T3 (T1-T3, seed 1–3). Çalıştırıcıya "biten maçı atla, yarım denemeyi işaretle" eklendi (K10, K11). `analysis.py`: Win Rate (tur/maç), ITSD, varyans/aralık/CV, grafikler (K12).
+- 16.12: exp01_T1T3 (T1-T3, seed 1–3). Çalıştırıcıya "biten maçı atla, yarım denemeyi işaretle" eklendi. Aynı commit'te (`fe517de`) K10 (S2'de yorum yazanın gördüğü bilgi) ve K11 (çağrı seed'leri) protokole yazıldı. `analysis.py`: Win Rate (tur/maç), ITSD, varyans/aralık/CV, grafikler (K12).
 - 17.12 — **K13:** Bazı S2 yanıtları token sınırında kesiliyordu. `num_predict` 8192, `num_ctx` 24576 yapıldı; `done_reason=length` olan yanıt geçersiz sayılıp yeniden deneniyor.
 - 17.12 — **K14:** Kesik yanıt içeren 6 S2 maçı `EXCLUDED` ile analizden dışlandı (kayıtlar silinmedi). Bu maçlar ve düşen 2 maç exp03_S2_rerun'da yeniden oynandı.
 - 17.12: exp02_T1T3 (seed 4–10), exp03_S2_rerun (8 maç), exp04_T1T1_T1T2 (T1-T1 ve T1-T2, S1+S2, seed 1–10, 40 maç). exp04 iş yerinden çıkış nedeniyle 34. maçtan sonra kesildi, 18.12'de kaldığı yerden tamamlandı; yarım deneme `incomplete` olarak kayıtlı.
 - 18.12 — **K15:** T1-T1'de A ve B tarafı ayrı raporlanıyor; makalenin tek değeri A satırına yazıldı. Proje sahibi onayladı (18.12).
 - 18.12: Tüm analiz (60 maç, 600 tur, her eşleşmede n=10): 3 eşleşme için grafikler ve özet tablo. Kontrol: 600 turun hepsinde ortalaması düşük olan takım kazandı (istisna yok).
+
+### 2026-12-18 / 12-19 — exp05 ve tüm deneylerin analizi
+
+- 18.12: exp05_T2T2_T2T3_T3T3 masaüstü bilgisayarda 07:04–12:34 arasında oynandı (commit `de109d0` kodu); 60 maçın hepsi `ok`, yarım deneme yok.
+- 19.12: `analysis.py`'ye makalenin Tablo 1'inin tamamı eklendi (makale s. 6; değerler OneDrive'daki makale PDF'inden metin olarak çıkarıldı). Kendi kendine eşleşmede makale değeri A tarafına yazılır (K15'in T2-T2 ve T3-T3'e uygulanması). `summary.md` başına Tablo 1 (tur bazlı, K1) ve ITSD S1/S2 tabloları, `fig3_itsd_by_round_all.png` eklendi.
+- 19.12: Analiz beş klasörle: 120 maç, 1200 tur, her eşleşme ve senaryoda n=10. Düşük ortalama kazanır kontrolü 1200 turda 0 istisna.
+- Makale ITSD için sayısal değer vermez (yalnızca Şekil 3); ITSD karşılaştırması nitel yapılır.

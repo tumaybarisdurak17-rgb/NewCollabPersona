@@ -1,0 +1,39 @@
+{
+  "started": "2026-12-18T07:04:15",
+  "git_commit": "de109d0",
+  "hostname": "Tumay",
+  "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER, 16376 MiB, 616.64",
+  "args": {
+    "scenarios": [
+      "S1",
+      "S2"
+    ],
+    "matchups": [
+      "T2-T2",
+      "T2-T3",
+      "T3-T3"
+    ],
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "out": "results/exp05_T2T2_T2T3_T3T3"
+  },
+  "model": "qwen3.5:4b-q4_K_M",
+  "model_parameters": "top_p                          0.95\npresence_penalty               1.5\ntemperature                    1\ntop_k                          20",
+  "num_ctx": 24576,
+  "num_predict": 8192,
+  "timeout_s": 180,
+  "max_retries": 3,
+  "starting_hp": 10,
+  "num_rounds": 10,
+  "hp_warning_threshold": 3
+}

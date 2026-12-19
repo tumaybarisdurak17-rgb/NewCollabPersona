@@ -66,7 +66,7 @@ Tarih: 10.12.2026 · Son güncelleme: 19.12.2026 (deneyler bitti) · Hazırlayan
 - **Analiz:** `analysis.py` beş klasörle çalıştırıldı. Tablo 1'in tamamı (tur bazlı Win Rate, makaleyle yan yana), ITSD S1/S2 tablosu, 19 grafik. "Ortalaması düşük takım kazanır" kontrolü 1200 turda istisnasız.
   - Çıktılar (`results/analysis`, `results/figures`) Git'te değil; ham verilerden her an yeniden üretilir.
 - **Git:** GitHub (`tumaybarisdurak17-rgb/NewCollabPersona`, `main`).
-- **Açık nokta:** K7 "ana deneyin modeli pilottan sonra seçilir" diyor; bütün deneyler 4B ile yapıldı ama bu seçim protokole karar olarak yazılmadı.
+- **Model (K7):** Ana deney `qwen3.5:4b-q4_K_M` ile yapıldı (makalede Qwen2.5-32B); çalışma birebir tekrar değil, farklı modelle yeniden uygulama.
 
 ## 5. Plan (WBS)
 

@@ -18,6 +18,7 @@ Bu çalışmada, Tamer ve Gümüş'ün (IEEE MLSP 2025) persona tabanlı yapay z
 | 18.12.2026 | 8.2, 8.3 | exp04 tamamlandı (T1-T1, T1-T2); T1 satırı analizi; K15; K1'de tur bazlı ana ölçü kararı | Commit `2740537`–`de109d0` |
 | 18–19.12.2026 | 8.2 | exp05 (T2-T2, T2-T3, T3-T3; S1+S2; seed 1–10), masaüstü bilgisayarda; 60 maçın hepsi `ok` | Commit `902e8e5` |
 | 19.12.2026 | 8.3 | Tüm deneylerin analizi: 120 maç, 1200 tur. Tablo 1'in tamamı makaleyle yan yana, ITSD S1/S2 tablosu, 19 grafik. Düşük ortalama kazanır kontrolü: 1200 turda 0 istisna | `analysis.py`; 24/24 test |
+| 19.12.2026 | 2.1 RES-001 | K15 kendi kendine eşleşmelerin hepsine genişletildi. K7 güncellendi: ana deney `qwen3.5:4b-q4_K_M` ile yapıldı (makalede Qwen2.5-32B); çalışma birebir tekrar değil, farklı modelle yeniden uygulama | `docs/PROTOCOL.md` |
 
 **Deneyler bitti:** 6 eşleşme × 2 senaryo × 10 seed = 120 maç.
 
@@ -35,8 +36,7 @@ Ortak: model `qwen3.5:4b-q4_K_M`, digest `d8b0f5e9760cd1682034f292d7ef72ec46f432
 ## Sıradaki adımlar
 
 1. **8.3 ANA:** Tablo 1 ve ITSD sonuçlarının makaleyle yazılı karşılaştırması (farkların ve olası nedenlerinin yorumu).
-2. **K7:** Ana deneyin 4B modelle yapıldığının protokole karar olarak yazılması (proje sahibinin onayıyla).
-3. **9 REL-001:** Seminer sunumu.
+2. **9 REL-001:** Seminer sunumu.
 
 ---
 
@@ -202,3 +202,4 @@ T03 ve T04 bulguları açık duruyor; denetim kapsamında düzeltme yoktu.
 - 19.12: `analysis.py`'ye makalenin Tablo 1'inin tamamı eklendi (makale s. 6; değerler OneDrive'daki makale PDF'inden metin olarak çıkarıldı). Kendi kendine eşleşmede makale değeri A tarafına yazılır (K15'in T2-T2 ve T3-T3'e genişletilmesi; proje sahibi onayladı ve protokole yazıldı, 19.12). `summary.md` başına Tablo 1 (tur bazlı, K1) ve ITSD S1/S2 tabloları, `fig3_itsd_by_round_all.png` eklendi.
 - 19.12: Analiz beş klasörle: 120 maç, 1200 tur, her eşleşme ve senaryoda n=10. Düşük ortalama kazanır kontrolü 1200 turda 0 istisna.
 - Makale ITSD için sayısal değer vermez (yalnızca Şekil 3); ITSD karşılaştırması nitel yapılır.
+- 19.12 — **K7:** Ana deneyin `qwen3.5:4b-q4_K_M` ile yapıldığı protokole karar olarak yazıldı (makalede Qwen2.5-32B). Çalışma birebir tekrar değil, farklı modelle yeniden uygulamadır. Proje sahibi kararı (19.12).

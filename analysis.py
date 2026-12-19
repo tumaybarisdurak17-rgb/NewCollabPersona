@@ -17,6 +17,8 @@ tamamlanmışsa hata verir (aynı maç iki kez sayılmasın).
 Metrikler:
     Win Rate (K1): tur bazında ve maç bazında, yüzde. Beraberlikler (K2, K9)
         paydada sayılır ve ayrı satırda verilir.
+    Ki-kare (K16): her senaryo ve eşleşmede A ve B'nin tur kazanımları (beraberlikler
+        hariç), eşit güç (50/50) varsayımına karşı uyum testi, df = 1, p < 0,05.
     ITSD (Denklem 5, K3): her turda iki takım arkadaşının nihai tekliflerinin
         popülasyon standart sapması (S2'de nihai teklif = yorumdan sonraki teklif).
     Varyans (Denklem 6, 1/n), aralık (Denklem 7) ve CV = popülasyon std / ortalama:
@@ -27,6 +29,7 @@ Metrikler:
 import argparse
 import csv
 import json
+import math
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -44,7 +47,9 @@ TEAMS = ("T1", "T2", "T3")
 SIDES = ("A", "B")
 
 # Tablo 1 (makale s. 6): satır takımının sütun takımına karşı Win Rate'i (%).
-# Makalede * (χ² ile anlamlı, p < 0,05): S1 T1-T2, S1 T1-T3, S2 T1-T2.
+# Makalede * (χ² ile anlamlı, p < 0,05) yalnızca T1 satırında; eşleşme düzeyinde okunur (K16).
+PAPER_SIGNIFICANT = {("S1", "T1-T2"), ("S1", "T1-T3"), ("S2", "T1-T2")}
+ALPHA = 0.05  # K16
 TABLE1 = {
     "S1": {"T1": {"T1": 46, "T2": 58, "T3": 63},
            "T2": {"T1": 25, "T2": 46, "T3": 48},
@@ -179,6 +184,30 @@ def agent_stats(rounds: list[dict]) -> list[dict]:
             for metric, v in stats.items()]
 
 
+def chi2_equal_split(a: int, b: int) -> tuple[float, float]:
+    """K16: iki sayının eşit güç (50/50) varsayımına karşı ki-kare uyum testi, df = 1.
+    χ² = Σ (gözlenen − beklenen)² / beklenen = (a − b)² / (a + b);
+    df = 1'de p = P(X ≥ χ²) = erfc(√(χ² / 2))."""
+    n = a + b
+    if n == 0:
+        return 0.0, 1.0
+    chi2 = (a - b) ** 2 / n
+    return chi2, math.erfc(math.sqrt(chi2 / 2))
+
+
+def chi2_tests(rounds: list[dict]) -> dict[tuple[str, str], dict]:
+    """K16: her senaryo ve eşleşmede A ve B'nin tur kazanımları (beraberlikler hariç)."""
+    wins = defaultdict(lambda: {"A": 0, "B": 0, "ties": 0})
+    for r in rounds:
+        wins[(r["scenario"], matchup(r))][r["winner"] or "ties"] += 1
+    out = {}
+    for key, w in sorted(wins.items()):
+        chi2, p = chi2_equal_split(w["A"], w["B"])
+        out[key] = {**w, "chi2": chi2, "p": p, "significant": p < ALPHA,
+                    "paper_significant": key in PAPER_SIGNIFICANT}
+    return out
+
+
 def lower_mean_exceptions(rounds: list[dict]) -> list[dict]:
     """Ortalaması düşük olan takımın kazanmadığı turlar. İki takımda hedef 0,8 x genel
     ortalama olduğundan düşük ortalama her zaman hedefe daha yakındır; liste boş olmalı."""
@@ -198,7 +227,8 @@ def row(metric: str, scenario: str, mu: str, who: str, value: float, n: int) -> 
             "n_seeds": n}
 
 
-def write_outputs(out: Path, rows: list[dict], by_round: list[dict]) -> None:
+def write_outputs(out: Path, rows: list[dict], by_round: list[dict],
+                  tests: dict[tuple[str, str], dict]) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for name, data in (("summary.csv", rows), ("itsd_by_round.csv", by_round)):
         with open(out / name, "w", newline="", encoding="utf-8") as f:
@@ -211,20 +241,35 @@ def write_outputs(out: Path, rows: list[dict], by_round: list[dict]) -> None:
               f"{r['ours']} | {r['paper']} | {r['n_seeds']} |" for r in rows]
     lines += ["", "Win Rate'in paydası makalede belirsiz (K1); makale değeri iki satıra da yazıldı.",
               "Makale 10 seed kullanır; bizim n sütununa bakın.", ""] + s1_s2_lines(rows)
-    lines = table1_lines(rows) + itsd_lines(rows) + ["## Tüm metrikler", ""] + lines
+    lines = (table1_lines(rows, tests) + chi2_lines(tests) + itsd_lines(rows)
+             + ["## Tüm metrikler", ""] + lines)
     (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def table1_lines(rows: list[dict]) -> list[str]:
+def table1_lines(rows: list[dict], tests: dict[tuple[str, str], dict]) -> list[str]:
     """Tablo 1 biçiminde tur bazlı Win Rate (K1): satır takımının sütun takımına karşı
     kazandığı turların yüzdesi; her hücrede bizim / makale. Kendi kendine eşleşmede
-    A ve B tarafı ayrı verilir (K15)."""
+    A ve B tarafı ayrı verilir (K15). Yıldız (K16), makaledeki gibi eşleşmede çok tur
+    kazanan takımın hücresine konur; kendi kendine eşleşmede hücrenin sonuna."""
     value = {(r["scenario"], r["matchup"], r["who"]): r["ours"]
              for r in rows if r["metric"] == "Win Rate tur (%)"}
     ties = {(r["scenario"], r["matchup"]): r["ours"]
             for r in rows if r["metric"] == "Beraberlik tur (%)"}
+
     def fmt(v: float | None) -> str:
         return "—" if v is None else f"{v:.0f}"
+
+    def our_star(s: str, team: str, opp: str) -> str:
+        mu = table1_key(team, opp)[0]
+        t = tests.get((s, mu))
+        if not t or not t["significant"]:
+            return ""
+        side, other = ("A", "B") if team == mu.split("-")[0] else ("B", "A")
+        return "*" if team == opp or t[side] > t[other] else ""
+
+    def paper_star(s: str, team: str, opp: str) -> str:
+        key = (s, table1_key(team, opp)[0])
+        return "*" if key in PAPER_SIGNIFICANT and TABLE1[s][team][opp] > TABLE1[s][opp][team] else ""
 
     lines = ["## Tablo 1 — tur bazlı Win Rate (%), bizim / makale", ""]
     for s in SCENARIOS:
@@ -239,13 +284,33 @@ def table1_lines(rows: list[dict]) -> list[str]:
                             f"B {fmt(value.get((s, mu, f'{team} (B)')))}")
                 else:
                     ours = fmt(value.get((s, mu, who)))
-                cells.append(f"{ours} / {TABLE1[s][team][opp]}")
+                cells.append(f"{ours}{our_star(s, team, opp)} / "
+                             f"{TABLE1[s][team][opp]}{paper_star(s, team, opp)}")
             lines.append(f"| {team} | " + " | ".join(cells) + " |")
         tie_text = ", ".join(f"{mu} {fmt(v)}" for (sc, mu), v in sorted(ties.items()) if sc == s)
         lines += ["", f"Beraber biten turlar (%): {tie_text}", ""]
     lines += ["Kendi kendine eşleşmede makalenin tek değeri A tarafıyla karşılaştırılır (K15).",
-              "Makalede * (χ², p < 0,05): S1 T1-T2, S1 T1-T3, S2 T1-T2.", ""]
+              f"* = eşit güç (50/50) varsayımına karşı ki-kare uyum testi, p < {ALPHA} (K16). "
+              "Makalenin yıldızları makaledeki gibi gösterilir.", ""]
     return lines
+
+
+def fmt_p(p: float) -> str:
+    return "< 0.0001" if p < 0.0001 else f"{p:.4f}"
+
+
+def chi2_lines(tests: dict[tuple[str, str], dict]) -> list[str]:
+    """K16: eşleşme başına ki-kare testi ve makalenin yıldızıyla karşılaştırma."""
+    lines = ["## Ki-kare testi — tur kazanımları, beraberlikler hariç, 50/50 varsayımı (K16)", "",
+             "| Senaryo | Eşleşme | A kazandı | B kazandı | Berabere | χ² (df=1) | p | Bizim * | Makale * |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for (s, mu), t in tests.items():
+        lines.append(f"| {s} | {mu} | {t['A']} | {t['B']} | {t['ties']} | {t['chi2']:.2f} | "
+                     f"{fmt_p(t['p'])} | {'*' if t['significant'] else ''} | "
+                     f"{'*' if t['paper_significant'] else ''} |")
+    agree = sum(t["significant"] == t["paper_significant"] for t in tests.values())
+    return lines + ["", f"Makaleyle aynı sonuç: {agree}/{len(tests)} eşleşme. Çoklu karşılaştırma "
+                        "düzeltmesi yapılmaz; turlar bağımsız sayılır (K16).", ""]
 
 
 def itsd_lines(rows: list[dict]) -> list[str]:
@@ -399,7 +464,12 @@ def main() -> None:
     matches, rounds = load(args.folders)
     itsd_rows, by_round = itsd(rounds)
     rows = win_rates(matches, rounds) + itsd_rows + agent_stats(rounds)
-    write_outputs(args.out, rows, by_round)
+    tests = chi2_tests(rounds)
+    write_outputs(args.out, rows, by_round, tests)
+    for (s, mu), t in tests.items():
+        print(f"χ² {s} {mu}: A {t['A']} B {t['B']} berabere {t['ties']} -> χ²={t['chi2']:.2f} "
+              f"p={fmt_p(t['p'])} {'*' if t['significant'] else ' '} makale: "
+              f"{'*' if t['paper_significant'] else '-'}")
     exceptions = lower_mean_exceptions(rounds)
     print(f"Düşük ortalama kazanır kontrolü: {len(rounds)} tur, {len(exceptions)} istisna")
     for e in exceptions:

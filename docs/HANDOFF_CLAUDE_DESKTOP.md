@@ -61,7 +61,7 @@ Tarih: 10.12.2026 · Son güncelleme: 19.12.2026 (deneyler bitti) · Hazırlayan
 - **Deneyler bitti.** 6 eşleşme (T1-T1, T1-T2, T1-T3, T2-T2, T2-T3, T3-T3) × 2 senaryo (S1, S2) × 10 seed = **120 geçerli maç, 1200 tur**. Model: `qwen3.5:4b-q4_K_M`.
   - `results/exp01_T1T3`, `exp02_T1T3`, `exp03_S2_rerun` (K14 tekrar oyunları), `exp04_T1T1_T1T2`: notebook (RTX 5060).
   - `results/exp05_T2T2_T2T3_T3T3`: masaüstü (RTX 4070 Ti SUPER).
-- **Kararlar:** K1–K15 `docs/PROTOCOL.md` içinde.
+- **Kararlar:** K1–K16 `docs/PROTOCOL.md` içinde.
 - **Kod:** oyun motoru, LLM istemcisi, prompt/hafıza, JSONL kayıt, S1, S2, deney çalıştırıcı (`main.py`), analiz (`analysis.py`). `unittest`: 24/24.
 - **Analiz:** `analysis.py` beş klasörle çalıştırıldı. Tablo 1'in tamamı (tur bazlı Win Rate, makaleyle yan yana), ITSD S1/S2 tablosu, 19 grafik. "Ortalaması düşük takım kazanır" kontrolü 1200 turda istisnasız.
   - Çıktılar (`results/analysis`, `results/figures`) Git'te değil; ham verilerden her an yeniden üretilir.
@@ -77,7 +77,7 @@ Tarih: 10.12.2026 · Son güncelleme: 19.12.2026 (deneyler bitti) · Hazırlayan
    - 1.2 GIT-001 ✅ (GitHub dahil)
    - 1.3 DOC-001 ⏸️
 2. **Bilimsel tasarım**
-   - 2.1 RES-001 ✅ Kurallar, K1–K15 kararları, `docs/PROTOCOL.md`
+   - 2.1 RES-001 ✅ Kurallar, K1–K16 kararları, `docs/PROTOCOL.md`
    - 2.2 DATA-001 ✅ Personalar, takımlar, deney ayarları (tek config dosyası)
 3. **ENG-001 Oyun motoru** ✅ Hedef, HP, beraberlik (K2), maç sonucu (K9), sahte tekliflerle tam maç testi
 4. **LLM ve hafıza** ✅
@@ -98,7 +98,7 @@ Tarih: 10.12.2026 · Son güncelleme: 19.12.2026 (deneyler bitti) · Hazırlayan
 
 ## 6. Kararlar
 
-K1–K15'in hepsi verildi ve `docs/PROTOCOL.md` içinde gerekçeleriyle kayıtlı. Bu bölümdeki eski öneri tablosu (10.12, K1–K8) kaldırıldı; geçerli metin protokoldür.
+K1–K16'in hepsi verildi ve `docs/PROTOCOL.md` içinde gerekçeleriyle kayıtlı. Bu bölümdeki eski öneri tablosu (10.12, K1–K8) kaldırıldı; geçerli metin protokoldür.
 
 ## 7. İki Claude arasındaki mesaj biçimi
 

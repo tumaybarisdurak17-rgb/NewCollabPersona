@@ -19,6 +19,7 @@ Bu çalışmada, Tamer ve Gümüş'ün (IEEE MLSP 2025) persona tabanlı yapay z
 | 18–19.12.2026 | 8.2 | exp05 (T2-T2, T2-T3, T3-T3; S1+S2; seed 1–10), masaüstü bilgisayarda; 60 maçın hepsi `ok` | Commit `902e8e5` |
 | 19.12.2026 | 8.3 | Tüm deneylerin analizi: 120 maç, 1200 tur. Tablo 1'in tamamı makaleyle yan yana, ITSD S1/S2 tablosu, 19 grafik. Düşük ortalama kazanır kontrolü: 1200 turda 0 istisna | `analysis.py`; 24/24 test |
 | 19.12.2026 | 2.1 RES-001 | K15 kendi kendine eşleşmelerin hepsine genişletildi. K7 güncellendi: ana deney `qwen3.5:4b-q4_K_M` ile yapıldı (makalede Qwen2.5-32B); çalışma birebir tekrar değil, farklı modelle yeniden uygulama | `docs/PROTOCOL.md` |
+| 19.12.2026 | 8.3 ANA | K16: Tablo 1 için ki-kare uyum testi (tur kazanımları, beraberlikler hariç, 50/50, p < 0,05). Anlamlı: S1 T1-T2, S1 T1-T3, S2 T1-T2, S2 T1-T3, S2 T2-T3. Makaleyle aynı: 10/12 eşleşme | `analysis.py`; 31/31 test; scipy ile çapraz kontrol |
 
 **Deneyler bitti:** 6 eşleşme × 2 senaryo × 10 seed = 120 maç.
 
@@ -203,3 +204,4 @@ T03 ve T04 bulguları açık duruyor; denetim kapsamında düzeltme yoktu.
 - 19.12: Analiz beş klasörle: 120 maç, 1200 tur, her eşleşme ve senaryoda n=10. Düşük ortalama kazanır kontrolü 1200 turda 0 istisna.
 - Makale ITSD için sayısal değer vermez (yalnızca Şekil 3); ITSD karşılaştırması nitel yapılır.
 - 19.12 — **K7:** Ana deneyin `qwen3.5:4b-q4_K_M` ile yapıldığı protokole karar olarak yazıldı (makalede Qwen2.5-32B). Çalışma birebir tekrar değil, farklı modelle yeniden uygulamadır. Proje sahibi kararı (19.12).
+- 19.12 — **K16:** Tablo 1 için ki-kare uyum testi: her senaryo ve eşleşmede A/B tur kazanımları (beraberlikler hariç), 50/50 varsayımı, df = 1, p < 0,05. Makale yöntemi belirtmiyor; proje sahibi kararı. p değeri standart kütüphaneyle (`math.erfc`) hesaplanıyor, yeni bağımlılık yok; scipy 1.15.3 `chisquare` ile 12 eşleşmede çapraz kontrol edildi (en büyük fark 3×10⁻¹⁵; scipy projeye kurulmadı). `tests/test_analysis.py` (7 test). Sonuç: anlamlı eşleşmeler S1 T1-T2, S1 T1-T3, S2 T1-T2, S2 T1-T3, S2 T2-T3; makalede S1 T1-T2, S1 T1-T3, S2 T1-T2. Ayrışan 2 eşleşme: S2 T1-T3 (bizde 68–28, p < 0,0001; makalede 53, yıldızsız) ve S2 T2-T3 (bizde T3 63–35, p = 0,0047; makalede T2 34, T3 44, yıldızsız).

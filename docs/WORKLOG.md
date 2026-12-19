@@ -199,6 +199,6 @@ T03 ve T04 bulguları açık duruyor; denetim kapsamında düzeltme yoktu.
 ### 2026-12-18 / 12-19 — exp05 ve tüm deneylerin analizi
 
 - 18.12: exp05_T2T2_T2T3_T3T3 masaüstü bilgisayarda 07:04–12:34 arasında oynandı (commit `de109d0` kodu); 60 maçın hepsi `ok`, yarım deneme yok.
-- 19.12: `analysis.py`'ye makalenin Tablo 1'inin tamamı eklendi (makale s. 6; değerler OneDrive'daki makale PDF'inden metin olarak çıkarıldı). Kendi kendine eşleşmede makale değeri A tarafına yazılır (K15'in T2-T2 ve T3-T3'e uygulanması). `summary.md` başına Tablo 1 (tur bazlı, K1) ve ITSD S1/S2 tabloları, `fig3_itsd_by_round_all.png` eklendi.
+- 19.12: `analysis.py`'ye makalenin Tablo 1'inin tamamı eklendi (makale s. 6; değerler OneDrive'daki makale PDF'inden metin olarak çıkarıldı). Kendi kendine eşleşmede makale değeri A tarafına yazılır (K15'in T2-T2 ve T3-T3'e genişletilmesi; proje sahibi onayladı ve protokole yazıldı, 19.12). `summary.md` başına Tablo 1 (tur bazlı, K1) ve ITSD S1/S2 tabloları, `fig3_itsd_by_round_all.png` eklendi.
 - 19.12: Analiz beş klasörle: 120 maç, 1200 tur, her eşleşme ve senaryoda n=10. Düşük ortalama kazanır kontrolü 1200 turda 0 istisna.
 - Makale ITSD için sayısal değer vermez (yalnızca Şekil 3); ITSD karşılaştırması nitel yapılır.
